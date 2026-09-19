@@ -49,9 +49,7 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/skills" className="hover:text-gray-900 dark:hover:text-white transition duration-150 ease-in-out">
-                  Skills & Tech Stack
-                </Link>
+               
               </li>
               <li>
                 <a
