@@ -74,8 +74,8 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-gray-900 dark:hover:text-white transition duration-150 ease-in-out">
-                  Contact Me
+                <Link href="/getquote" className="hover:text-gray-900 dark:hover:text-white transition duration-150 ease-in-out">
+                  Get in Touch
                 </Link>
               </li>
               <li>
