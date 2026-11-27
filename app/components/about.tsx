@@ -62,8 +62,7 @@ export default function AboutPage() {
   return (
     <section
       id="about"
-      className="relative min-h-screen pt-20 pb-12 bg-[#0F172A] overflow-hidden"
-    >
+        className="relative min-h-screen pt-20 pb-12 bg-slate-50 dark:bg-[#0F172A] overflow-hidden transition-colors duration-300"    >
       {/* Animated Background */}
       <div className="absolute inset-0 overflow-hidden ">
         <motion.div
@@ -92,21 +91,21 @@ export default function AboutPage() {
               transition={{ duration: 0.6 }}
               viewport={{ once: true }}
             >
-              <h1 className="text-4xl text-white md:text-5xl font-bold mt-2 mb-4 bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent">
-                About Me
+              <h1 className="text-4xl md:text-5xl font-bold mt-2 mb-4 text-gray-900 dark:text-white">
+                About <span className="text-amber-600 dark:text-[#FFAF00]">Me</span>
               </h1>
-              <p className="flex items-center gap-2 text-gray-400 text-sm">
-                <MapPin className="w-4 h-4 text-purple-400" />
-                Hyderabad, India
-              </p>
+              <p className="flex items-center gap-2 text-gray-600 dark:text-gray-400 text-sm">
+              <MapPin className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+              Hyderabad, India
+            </p>
             </motion.div>
 
-            <motion.p
+           <motion.p
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.2 }}
               viewport={{ once: true }}
-              className="text-base text-gray-300 leading-relaxed"
+              className="text-base text-gray-600 dark:text-gray-300 leading-relaxed"
             >
               Hi, I&lsquo;m Md Zikrullah — a passionate Full-Stack Developer and
               Problem Solver who loves crafting beautiful, high-performance web
@@ -120,7 +119,7 @@ export default function AboutPage() {
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
               viewport={{ once: true }}
-              className="text-gray-300 leading-relaxed text-base"
+              className="text-gray-600 dark:text-gray-300 leading-relaxed text-base"
             >
               My journey began with curiosity about how things work behind the
               scenes, and today, I turn ideas into impactful digital
@@ -129,122 +128,127 @@ export default function AboutPage() {
             </motion.p>
 
             <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              viewport={{ once: true }}
-              className="space-y-4 pt-4"
-            >
-              <h3 className="text-2xl font-semibold text-white">What I Do</h3>
-              <ul className="space-y-3">
-                <li className="flex items-start text-gray-300">
-                  <span className="text-purple-400 mr-3 mt-3 flex items-center">
-                    <Image
-                      src="/Images/arrow-circle.svg"
-                      alt="Arrow icon"
-                      width={28}
-                      height={28}
-                      className="w-10 h-10 sm:w-8 sm:h-8"
-                    />
-                  </span>
-
-                  <span>
-                    <strong className="text-white">
-                      Frontend Development:
-                    </strong>{" "}
-                    uilding responsive, dynamic, and modern UIs using React.js,
-                    Next.js, and Tailwind CSS
-                  </span>
-                </li>
-                <li className="flex items-start text-gray-300">
-                 <span className="ext-purple-400 mr-3 mt-3 flex items-center">
-                    <Image
-                      src="/Images/arrow-circle.svg"
-                      alt="Arrow icon"
-                      width={28}
-                      height={28}
-                      className="w-10 h-10 sm:w-8 sm:h-8"
-                    />
-                  </span>
-                  <span>
-                    <strong className="text-white">Backend Development:</strong>{" "}
-                    Ceveloping robust APIs and scalable server-side applications
-                    using Node.js
-                  </span>
-                </li>
-                <li className="flex items-start text-gray-300">
-                   <span className="text-purple-400 mr-3 mt-3 flex items-center">
-                    <Image
-                      src="/Images/arrow-circle.svg"
-                      alt="Arrow icon"
-                      width={28}
-                      height={28}
-                      className="w-10 h-10 sm:w-8 sm:h-8"
-                    />
-                  </span>
-                  <span>
-                    <strong className="text-white">UI/UX Design:</strong>{" "}
-                    Designing clean, user-centered interfaces that enhance
-                    usability and engagement
-                  </span>
-                </li>
-              </ul>
+    initial={{ opacity: 0, x: -50 }}
+    whileInView={{ opacity: 1, x: 0 }}
+    transition={{ duration: 0.6, delay: 0.4 }}
+    viewport={{ once: true }}
+    className="space-y-4 pt-4"
+  >
+    <h3 className="text-2xl font-semibold text-gray-900 dark:text-white">
+      What I Do
+    </h3>
+    <ul className="space-y-3">
+      <li className="flex items-start text-gray-600 dark:text-gray-300">
+        <span className="text-purple-600 dark:text-purple-400 mr-3 mt-1 flex items-center shrink-0">
+          <Image
+            src="/Images/arrow-circle.svg"
+            alt="Arrow icon"
+            width={28}
+            height={28}
+            className="w-7 h-7 sm:w-8 sm:h-8"
+          />
+        </span>
+        <span>
+          <strong className="text-gray-900 dark:text-white">
+            Frontend Development:
+          </strong>{" "}
+          Building responsive, dynamic, and modern UIs using React.js,
+          Next.js, and Tailwind CSS
+        </span>
+      </li>
+      <li className="flex items-start text-gray-600 dark:text-gray-300">
+        <span className="text-purple-600 dark:text-purple-400 mr-3 mt-1 flex items-center shrink-0">
+          <Image
+            src="/Images/arrow-circle.svg"
+            alt="Arrow icon"
+            width={28}
+            height={28}
+            className="w-7 h-7 sm:w-8 sm:h-8"
+          />
+        </span>
+        <span>
+          <strong className="text-gray-900 dark:text-white">
+            Backend Development:
+          </strong>{" "}
+          Developing robust APIs and scalable server-side applications
+          using Node.js
+        </span>
+      </li>
+      <li className="flex items-start text-gray-600 dark:text-gray-300">
+        <span className="text-purple-600 dark:text-purple-400 mr-3 mt-1 flex items-center shrink-0">
+          <Image
+            src="/Images/arrow-circle.svg"
+            alt="Arrow icon"
+            width={28}
+            height={28}
+            className="w-7 h-7 sm:w-8 sm:h-8"
+          />
+        </span>
+        <span>
+          <strong className="text-gray-900 dark:text-white">
+            UI/UX Design:
+          </strong>{" "}
+          Designing clean, user-centered interfaces that enhance
+          usability and engagement
+        </span>
+      </li>
+    </ul>
             </motion.div>
 
             <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              viewport={{ once: true }}
-              className="pt-4"
-            >
-              <h3 className="text-2xl font-semibold text-white mb-4">
-                Tech Stack
-              </h3>
-              <div className="flex flex-wrap gap-3">
-                {skills.map((tech, index) => (
-                  <motion.span
-                    key={tech}
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.3, delay: 0.6 + index * 0.1 }}
-                    viewport={{ once: true }}
-                    whileHover={{ scale: 1.1, y: -5 }}
-                    className="px-4 py-2 bg-gray-800/50 backdrop-blur-sm border border-gray-700 
-                             rounded-lg text-gray-300 text-sm font-medium 
-                             hover:border-purple-500 hover:text-purple-400 transition-all 
-                             cursor-default shadow-lg"
-                  >
-                    {tech}
-                  </motion.span>
-                ))}
-              </div>
+                initial={{ opacity: 0, x: -50 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6, delay: 0.5 }}
+                viewport={{ once: true }}
+                className="pt-4"
+              >
+  <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+    Tech Stack
+  </h3>
+  <div className="flex flex-wrap gap-3">
+    {skills.map((tech, index) => (
+      <motion.span
+        key={tech}
+        initial={{ opacity: 0, scale: 0.8 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.3, delay: 0.6 + index * 0.1 }}
+        viewport={{ once: true }}
+        whileHover={{ scale: 1.1, y: -5 }}
+        className="px-4 py-2 bg-gray-200/70 dark:bg-gray-800/50 backdrop-blur-sm border border-gray-300 dark:border-gray-700 
+                 rounded-lg text-gray-800 dark:text-gray-300 text-sm font-medium 
+                 hover:border-amber-500 dark:hover:border-[#FFAF00] hover:text-amber-600 dark:hover:text-[#FFAF00] transition-all 
+                 cursor-default shadow-sm"
+      >
+        {tech}
+      </motion.span>
+    ))}
+  </div>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: 0.7 }}
-              viewport={{ once: true }}
-              className="flex flex-wrap gap-4 pt-6"
-            >
-              <motion.a
-                href="#contact"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-6 sm:px-8 py-3 sm:py-4 bg-[#FFAF00] text-black rounded-full font-semibold  hover:shadow-purple-500/70 transition-all text-sm sm:text-base cursor-pointer"
-              >
-                Get In Touch
-              </motion.a>
-              <motion.a
-                href="#projects"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                 className="px-6 sm:px-8 py-3 sm:py-4 border-2 border-[#FFAF00] text-white rounded-full font-semibold hover:bg-purple-400/10 transition-all text-sm sm:text-base"
-              >
-                View Projects
-              </motion.a>
-            </motion.div>
+           <motion.div
+  initial={{ opacity: 0, x: -50 }}
+  whileInView={{ opacity: 1, x: 0 }}
+  transition={{ duration: 0.6, delay: 0.7 }}
+  viewport={{ once: true }}
+  className="flex flex-wrap gap-4 pt-6"
+>
+  <motion.a
+    href="#contact"
+    whileHover={{ scale: 1.05 }}
+    whileTap={{ scale: 0.95 }}
+    className="px-6 sm:px-8 py-3 sm:py-4 bg-[#FFAF00] text-black rounded-full font-semibold hover:shadow-amber-500/40 transition-all text-sm sm:text-base cursor-pointer"
+  >
+    Get In Touch
+  </motion.a>
+  <motion.a
+    href="#projects"
+    whileHover={{ scale: 1.05 }}
+    whileTap={{ scale: 0.95 }}
+    className="px-6 sm:px-8 py-3 sm:py-4 border-2 border-[#FFAF00] text-gray-900 dark:text-white rounded-full font-semibold hover:bg-[#FFAF00]/10 transition-all text-sm sm:text-base"
+  >
+    View Projects
+  </motion.a>
+          </motion.div>
           </div>
 
           {/* Right Side - Image */}
