@@ -7,6 +7,7 @@ import { ThemeProvider } from "./components/ThemeContextType";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import SplashCursor from "./components/SplashCursor";
+import PortfolioVoiceAssistant from "./components/PortfolioVoiceAssistant";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,17 +18,19 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
 const mulish = Mulish({
   variable: "--font-mulish",
   subsets: ["latin"],
 });
-// ✅ SEO Metadata
+
 export const metadata: Metadata = {
-  title: "Md Zikrullah | Software Developer",
+  title: "Md Zikrullah | Full-Stack Software Engineer",
   description:
-    "Portfolio of Md Zikrullah, a Software developer specializing in React and Next.js.",
+    "Portfolio of Md Zikrullah — Full-Stack Software Engineer specializing in React, Next.js, TypeScript, and modern web applications.",
   keywords: [
     "Software Developer",
+    "Full-Stack Software Engineer",
     "React",
     "Next.js",
     "Portfolio",
@@ -35,10 +38,18 @@ export const metadata: Metadata = {
     "TypeScript",
   ],
   authors: [{ name: "Md Zikrullah" }],
+  icons: {
+    icon: [
+      { url: "/favicon.ico" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
-    title: "Md Zikrullah | Software Developer",
+    title: "Md Zikrullah | Full-Stack Software Engineer",
     description:
-      "Portfolio of Md Zikrullah, a Software developer specializing in React and Next.js.",
+      "Portfolio of Md Zikrullah — Full-Stack Software Engineer specializing in React, Next.js, TypeScript, and modern web applications.",
     siteName: "Md Zikrullah Portfolio",
     images: [
       {
@@ -51,8 +62,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Md Zikrullah | Software Developer",
-    description: "Portfolio of Md Zikrullah, a Software developer specializing in Next.js, React, and Tailwind CSS.",
+    title: "Md Zikrullah | Full-Stack Software Engineer",
+    description:
+      "Portfolio of Md Zikrullah, a Software Developer specializing in Next.js, React, and Tailwind CSS.",
     images: ["/og-image.png"],
   },
   verification: {
@@ -70,16 +82,17 @@ export default function RootLayout({
     // so the server-rendered <html> and the client's first render briefly differ. This is expected.
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${mulish.variable} antialiased relative`}
+        className={`${geistSans.variable} ${geistMono.variable} ${mulish.variable} bg-white dark:bg-[#020617] text-gray-900 dark:text-white antialiased relative transition-colors duration-300`}
       >
         <ThemeProvider>
-          {/* 🌀 Background Splash Cursor Effect */}
+          {/* Background Splash Cursor Effect */}
           <SplashCursor />
 
-          {/* 🌐 App Structure */}
+          {/* App Structure */}
           <Navbar />
           <main>{children}</main>
           <Footer />
+          <PortfolioVoiceAssistant />
         </ThemeProvider>
       </body>
     </html>

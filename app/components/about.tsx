@@ -307,48 +307,51 @@ export default function AboutPage() {
         </div>
 
         {/* Features Grid */}
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="mb-12"
+      <motion.div
+  initial={{ opacity: 0, y: 50 }}
+  whileInView={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.6 }}
+  viewport={{ once: true }}
+  className="mb-12"
+>
+  <h2 className="text-3xl font-bold text-center mb-12 text-gray-900 dark:text-white">
+    Why Work{' '}
+    <span className="text-amber-600 dark:text-[#FFAF00]">With Me</span>
+  </h2>
+
+  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {features.map((feature, index) => (
+      <motion.div
+        key={index}
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, delay: index * 0.1 }}
+        viewport={{ once: true }}
+        whileHover={{ y: -8, scale: 1.02 }}
+        className="rounded-2xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-[#0B1120] p-6 shadow-sm dark:shadow-lg dark:shadow-black/30 hover:border-amber-500/60 dark:hover:border-[#FFAF00]/60 transition-all group cursor-pointer"
+      >
+        <div
+          className="w-12 h-12 rounded-xl bg-amber-100/80 dark:bg-yellow-900/50 
+                     flex items-center justify-center mb-4 text-amber-700 dark:text-[#FFAF00] 
+                     group-hover:scale-110 transition-transform"
         >
-          <h2 className="text-3xl font-bold text-center mb-12 cursor-pointer text-white">
-            Why Work With Me
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                viewport={{ once: true }}
-                whileHover={{ y: -8, scale: 1.02 }}
-                className="bg-gray-900/50 backdrop-blur-sm border border-gray-800 rounded-xl 
-                         p-6 hover:border-yellow-500/50 transition-all group cursor-pointer"
-              >
-                <div
-                  className="w-12 h-12 bg-yellow-900 from-yellow-500/20 to-blue-500/20
-                              rounded-lg flex items-center justify-center mb-4 text-white 
-                              group-hover:scale-110 transition-transform"
-                >
-                  {feature.icon}
-                </div>
-                <h3
-                  className="text-xl font-semibold text-white mb-2 group-hover:text-yellow-400 
-                             transition-colors"
-                >
-                  {feature.title}
-                </h3>
-                <p className="text-gray-400 text-sm leading-relaxed">
-                  {feature.description}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
+          {feature.icon}
+        </div>
+
+        <h3
+          className="text-xl font-semibold text-gray-900 dark:text-white mb-2 
+                     group-hover:text-amber-600 dark:group-hover:text-[#FFAF00] transition-colors"
+        >
+          {feature.title}
+        </h3>
+
+        <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+          {feature.description}
+        </p>
+      </motion.div>
+    ))}
+  </div>
+      </motion.div>
       </div>
 
       {/* Decorative code tags */}

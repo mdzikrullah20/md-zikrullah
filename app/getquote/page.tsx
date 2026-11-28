@@ -41,11 +41,10 @@ export default function GetQuote() {
           className="lg:sticky lg:top-24"
         >
           {/* Heading */}
-          <h2 className="max-w-xl text-4xl font-bold leading-tight tracking-tight text-gray-900 dark:text-white sm:text-5xl lg:text-6xl">
-            Have a project
-            <br />
+          <h3 className="max-w-xl text-[40px] font-bold leading-tight tracking-tight text-gray-900 dark:text-white sm:text-5xl lg:text-4xl">
+            Have a project{' '}
             <span className="text-amber-600 dark:text-[#FFAF00]">in mind?</span>
-          </h2>
+          </h3>
 
           <p className="mt-6 max-w-lg text-base leading-7 text-gray-600 dark:text-gray-400 sm:text-lg">
             Tell me about your project, idea, or business. Share your
