@@ -8,7 +8,7 @@ import About from "./components/about";
 import Skills from "./components/Skills";
 import Projects from "./components/Projects";
 import Contact from "./components/Contact";
-import BackToTop from "./components/BackToTop";
+// import BackToTop from "./components/BackToTop";
 
 export default function Home() {
   return (
@@ -219,7 +219,7 @@ export default function Home() {
       {/* BACK TO TOP */}
       {/* ============================= */}
 
-      <BackToTop />
+      {/* <BackToTop /> */}
     </ThemeProvider>
   );
 }

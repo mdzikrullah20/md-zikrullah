@@ -1,6 +1,6 @@
 // components/Footer.js
 import Link from "next/link";
-import { Github, Linkedin, Twitter, Mail } from "lucide-react";
+import { Github, Linkedin, Twitter, Mail, FileText } from "lucide-react";
 
 const Footer = () => {
   const socialLinks = [
@@ -8,6 +8,7 @@ const Footer = () => {
     { icon: <Linkedin className="w-5 h-5" />, href: "https://www.linkedin.com/in/md-zikrullah/", label: "LinkedIn" },
     { icon: <Twitter className="w-5 h-5" />, href: "https://x.com/MdZikru57949319", label: "Twitter" },
     { icon: <Mail className="w-5 h-5" />, href: "mailto:work.zikrullah@gmail.com", label: "Email" },
+    { icon: <FileText className="w-5 h-5" />, href: "/resume", label: "Resume" },
   ];
 
   return (
@@ -74,7 +75,7 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/getquote" className="hover:text-gray-900 dark:hover:text-white transition duration-150 ease-in-out">
+                <Link href="/quote" className="hover:text-gray-900 dark:hover:text-white transition duration-150 ease-in-out">
                   Get in Touch
                 </Link>
               </li>

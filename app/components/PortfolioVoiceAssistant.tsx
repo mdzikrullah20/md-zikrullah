@@ -9,16 +9,20 @@ import {
   VolumeX,
   Send,
   X,
-  Sparkles,
   Maximize2,
   Minimize2,
   Bot,
-  User,
-  PhoneCall,
-  PhoneOff,
   RotateCcw,
   ArrowUpRight,
+  AudioLines,
+  Copy,
+  Check,
+  ThumbsUp,
+  ThumbsDown,
+  MessageSquare,
 } from 'lucide-react';
+
+const UK_LOCALE = 'en-GB';
 
 interface SpeechRecognitionAlternativeLike {
   transcript: string;
@@ -26,7 +30,7 @@ interface SpeechRecognitionAlternativeLike {
 
 interface SpeechRecognitionResultLike {
   isFinal: boolean;
-  0: SpeechRecognitionAlternativeLike;
+  [index: number]: SpeechRecognitionAlternativeLike;
 }
 
 interface SpeechRecognitionEventLike {
@@ -47,15 +51,13 @@ interface SpeechRecognitionLike {
   stop: () => void;
 }
 
-type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
-
-const UK_LOCALE = 'en-GB';
+type SpeechRecognitionCtorLike = new () => SpeechRecognitionLike;
 
 const DEFAULT_Question = [
   // About
   'Who is Md Zikrullah?',
-  'Show me his best projects',
-  'Why should I hire him?',
+  'How can I contact him?',
+  'Where can I find his GitHub?',
   'What are his career goals?',
 
   // Skills & Experience
@@ -99,7 +101,7 @@ const DEFAULT_Question = [
 
 const DEVELOPER_PROFILE = {
   name: 'Md Zikrullah',
-  assistantName: "Zikrullah's AI Assistant",
+  assistantName: 'AI Assistant',
   role: 'Full-Stack Software Engineer & Web Developer',
   location: 'Hyderabad, Telangana, India',
   email: 'work.zikrullah@gmail.com',
@@ -262,17 +264,23 @@ function detectLanguage(text: string): 'en' | 'hinglish' | 'hindi' {
   return 'en';
 }
 
-function getRotatedUnknown(lang: 'en' | 'hinglish' | 'hindi', memory: MemoryState): AssistantResponse {
+function getRotatedUnknown(
+  lang: 'en' | 'hinglish' | 'hindi',
+  memory: MemoryState
+): AssistantResponse {
   const list = UNKNOWN_REPLIES[lang];
   const idx = memory.unknownIdx % list.length;
   return {
     reply: list[idx],
-    link: { label: 'Contact Zikrullah', href: '/getquote' },
+    link: { label: 'Contact Zikrullah', href: '/quote' },
     memory: { ...memory, unknownIdx: memory.unknownIdx + 1 },
   };
 }
 
-function generateAssistantReply(rawInput: string, memory: MemoryState): AssistantResponse {
+function generateAssistantReply(
+  rawInput: string,
+  memory: MemoryState
+): AssistantResponse {
   const text = rawInput.trim();
   const q = text.toLowerCase();
   const lang = detectLanguage(text);
@@ -466,7 +474,7 @@ function generateAssistantReply(rawInput: string, memory: MemoryState): Assistan
     return {
       reply:
         'Yes, he can build responsive web storefronts and product-driven platforms with structured catalogues, APIs, and SEO. Feel free to reach out to discuss your project scope.',
-      link: { label: 'Discuss a Project', href: '/get-quote' },
+      link: { label: 'Discuss a Project', href: '/quote' },
       memory: updatedMemory,
     };
   }
@@ -616,8 +624,8 @@ function generateAssistantReply(rawInput: string, memory: MemoryState): Assistan
 
     return {
       reply: wantsDetail
-        ? `• **zikks.com** (${DEVELOPER_PROFILE.projects.zikks.tech}) — ${DEVELOPER_PROFILE.projects.zikks.summary}\n•  (${DEVELOPER_PROFILE.projects.laboquest.tech}) — ${DEVELOPER_PROFILE.projects.laboquest.summary}\n• **MovingPlace.com** — ${DEVELOPER_PROFILE.projects.movingplace.summary}\n• **SecurityPlace.com** — ${DEVELOPER_PROFILE.projects.securityplace.summary}`
-        : 'His key projects include **zikks.com**, **MovingPlace.com**, and **SecurityPlace.com**. Which one would you like to know more about?',
+        ? `• **zikks.com** (${DEVELOPER_PROFILE.projects.zikks.tech}) — ${DEVELOPER_PROFILE.projects.zikks.summary}\n• **Laboquest / LABOVAMED** (${DEVELOPER_PROFILE.projects.laboquest.tech}) — ${DEVELOPER_PROFILE.projects.laboquest.summary}\n• **MovingPlace.com** — ${DEVELOPER_PROFILE.projects.movingplace.summary}\n• **SecurityPlace.com** — ${DEVELOPER_PROFILE.projects.securityplace.summary}`
+        : 'His key projects include **zikks.com**, **Laboquest / LABOVAMED**, **MovingPlace.com**, and **SecurityPlace.com**. Which one would you like to know more about?',
       link: null,
       memory: updatedMemory,
     };
@@ -647,7 +655,7 @@ function generateAssistantReply(rawInput: string, memory: MemoryState): Assistan
   ) {
     return {
       reply: `I don't have his live real-time availability status confirmed, so it's best to message him directly at **${DEVELOPER_PROFILE.email}** or through the contact page to discuss roles or freelance projects.`,
-      link: { label: 'Contact Zikrullah', href: '/get-quote' },
+      link: { label: 'Contact Zikrullah', href: '/quote' },
       memory: updatedMemory,
     };
   }
@@ -670,7 +678,7 @@ function generateAssistantReply(rawInput: string, memory: MemoryState): Assistan
         lang === 'hinglish'
           ? `Aap Zikrullah ko **${DEVELOPER_PROFILE.email}** par email kar sakte hain, **${DEVELOPER_PROFILE.phone}** par call kar sakte hain, ya Get a Quote page par details share kar sakte hain.`
           : `You can reach Zikrullah at **${DEVELOPER_PROFILE.email}**, call **${DEVELOPER_PROFILE.phone}**, or share your requirements through the Get a Quote page.`,
-      link: { label: 'Get a Quote', href: '/get-quote' },
+      link: { label: 'Get a Quote', href: '/quote' },
       memory: updatedMemory,
     };
   }
@@ -739,6 +747,8 @@ export default function PortfolioVoiceAssistant() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const [feedback, setFeedback] = useState<Record<number, 'up' | 'down'>>({});
   const [memory, setMemory] = useState<MemoryState>({
     activeTopic: null,
     greetingIdx: 0,
@@ -819,13 +829,11 @@ export default function PortfolioVoiceAssistant() {
   const startListeningFullUtterance = () => {
     if (typeof window === 'undefined') return;
     const SpeechRecognitionCtor =
-      (window as unknown as {
-        SpeechRecognition?: SpeechRecognitionConstructor;
-      })
+      (window as unknown as { SpeechRecognition?: SpeechRecognitionCtorLike })
         .SpeechRecognition ||
       (
         window as unknown as {
-          webkitSpeechRecognition?: SpeechRecognitionConstructor;
+          webkitSpeechRecognition?: SpeechRecognitionCtorLike;
         }
       ).webkitSpeechRecognition;
 
@@ -1053,26 +1061,74 @@ export default function PortfolioVoiceAssistant() {
       unknownIdx: 0,
     });
     setMessages([{ role: 'assistant', text: INITIAL_GREETING, link: null }]);
+    setFeedback({});
+    setCopiedIdx(null);
+  };
+
+  const handleCopyMessage = async (text: string, idx: number) => {
+    try {
+      await navigator.clipboard.writeText(text.replace(/\*\*/g, ''));
+      setCopiedIdx(idx);
+      setTimeout(() => setCopiedIdx(null), 1600);
+    } catch {
+      // clipboard not available
+    }
+  };
+
+  const handleFeedback = (idx: number, value: 'up' | 'down') => {
+    setFeedback((prev) => {
+      const next = { ...prev };
+      if (next[idx] === value) delete next[idx];
+      else next[idx] = value;
+      return next;
+    });
+  };
+
+  const handleSpeakMessage = (text: string) => {
+    if (isSpeaking && typeof window !== 'undefined') {
+      window.speechSynthesis?.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+    speakText(text, false);
   };
 
   const suggestions = getContextualSuggestions(memory.activeTopic);
-  const isFreshChat = messages.length <= 1 && !liveVoiceMode;
+  const isFreshChat = messages.length <= 1;
   const voiceActive = isSpeaking || isListening;
+  const fsPad = isFullScreen ? 'sm:px-[max(1rem,calc((100%-48rem)/2))]' : '';
 
-  const statusText = liveVoiceMode
-    ? isSpeaking
-      ? 'Speaking (UK live call)...'
-      : isListening
-        ? 'Listening to full speech...'
-        : 'Live voice chat active'
-    : isListening
-      ? 'Listening to full speech...'
-      : isTyping
-        ? 'Typing...'
+  const statusText = isListening
+    ? 'Listening...'
+    : isTyping
+      ? 'Typing...'
+      : isSpeaking
+        ? 'Speaking...'
         : 'Online';
 
-  const headerBtn =
-    'flex h-8 w-8 items-center justify-center rounded-full text-slate-300 transition hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAF00] cursor-pointer';
+  const circleBtn =
+    'flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-gray-700 transition hover:bg-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAF00] dark:bg-white/10 dark:text-gray-200 dark:hover:bg-white/20 cursor-pointer';
+
+  const actionBtn =
+    'flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAF00] dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white cursor-pointer';
+
+  const closeAssistant = () => {
+    setIsOpen(false);
+    setIsFullScreen(false);
+    setLiveVoiceMode(false);
+    if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
+    recognitionRef.current?.stop?.();
+    if (typeof window !== 'undefined') window.speechSynthesis?.cancel();
+  };
+
+  const toggleMute = () => {
+    const next = !voiceEnabled;
+    setVoiceEnabled(next);
+    if (!next && typeof window !== 'undefined') {
+      window.speechSynthesis?.cancel();
+      setIsSpeaking(false);
+    }
+  };
 
   return (
     <div
@@ -1086,19 +1142,15 @@ export default function PortfolioVoiceAssistant() {
         @keyframes pva-pop { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
         @keyframes pva-msg { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
         @keyframes pva-ring { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.65); opacity: 0; } }
-        @keyframes pva-wave { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
-        @keyframes pva-orb { 0%, 100% { transform: scale(1); opacity: .35; } 50% { transform: scale(1.35); opacity: .1; } }
         .pva-pop { animation: pva-pop .28s cubic-bezier(.2,.8,.2,1); transform-origin: bottom right; }
         .pva-msg { animation: pva-msg .22s ease-out; }
         .pva-ring { animation: pva-ring 2.4s ease-out infinite; }
-        .pva-bar { animation: pva-wave .9s ease-in-out infinite; transform-origin: center; }
-        .pva-orb { animation: pva-orb 1.8s ease-in-out infinite; }
         .pva-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
         .pva-scroll::-webkit-scrollbar-thumb { background: rgba(120,120,120,.35); border-radius: 999px; }
         .pva-hide-scroll { scrollbar-width: none; }
         .pva-hide-scroll::-webkit-scrollbar { display: none; }
         @media (prefers-reduced-motion: reduce) {
-          .pva-pop, .pva-msg, .pva-ring, .pva-bar, .pva-orb { animation: none !important; }
+          .pva-pop, .pva-msg, .pva-ring { animation: none !important; }
         }
       `}</style>
 
@@ -1107,7 +1159,7 @@ export default function PortfolioVoiceAssistant() {
           type="button"
           onClick={handleOpenAssistant}
           aria-label="Open Zikrullah's AI Chat & Voice Assistant"
-          className="group relative inline-flex h-14 items-center gap-3 rounded-full bg-[#FFAF00] pl-3 pr-5 text-sm font-bold text-black shadow-xl shadow-amber-500/30 transition hover:-translate-y-0.5 hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/70 cursor-pointer"
+          className="group relative inline-flex h-14 items-center rounded-full bg-[#FFAF00] p-3 text-sm font-bold text-black shadow-xl shadow-amber-500/30 transition hover:-translate-y-0.5 hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/70 cursor-pointer"
         >
           <span
             className="pva-ring pointer-events-none absolute inset-0 rounded-full bg-[#FFAF00]"
@@ -1115,312 +1167,440 @@ export default function PortfolioVoiceAssistant() {
           />
           <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-black text-[#FFAF00]">
             <Bot size={18} />
-            <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#FFAF00]" />
           </span>
-          <span className="relative">Ask AI</span>
         </button>
       ) : (
         <div
-          className={`pva-pop flex flex-col overflow-hidden border border-gray-200 bg-white text-gray-900 shadow-2xl shadow-black/25 dark:border-slate-800 dark:bg-[#0B1120] dark:text-white ${
+          className={`pva-pop flex flex-col overflow-hidden border shadow-2xl shadow-black/30 ${
+            liveVoiceMode
+              ? 'border-white/10 bg-black text-white'
+              : 'border-gray-200 bg-white text-gray-900 dark:border-white/10 dark:bg-black dark:text-white'
+          } ${
             isFullScreen
               ? 'h-full w-full max-w-5xl rounded-2xl sm:rounded-3xl'
               : 'h-[min(640px,calc(100dvh-5rem))] w-[calc(100vw-1.5rem)] rounded-[28px] sm:w-[420px]'
           }`}
         >
-          {/* Header */}
-          <div className="relative overflow-hidden bg-slate-950 px-4 py-3.5 text-white">
-            <div
-              className="pointer-events-none absolute -left-10 -top-14 h-40 w-40 rounded-full bg-[#FFAF00]/25 blur-3xl"
-              aria-hidden="true"
-            />
-            <div className="relative flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-3">
-                <div className="relative shrink-0">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FFAF00] text-black shadow-md shadow-amber-500/30">
-                    <Bot size={20} />
-                  </span>
-                  <span
-                    className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-slate-950"
-                    aria-hidden="true"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold leading-tight">
-                    Zikrullah&apos;s AI Assistant
-                  </p>
-                  <p className="truncate text-[11px] text-slate-400" aria-live="polite">
-                    {statusText}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex shrink-0 items-center gap-0.5">
+          {liveVoiceMode ? (
+            /* ---------------- Live voice screen ---------------- */
+            <>
+              <div className="flex items-center justify-between p-4">
                 <button
                   type="button"
                   onClick={toggleLiveVoiceChat}
-                  title={liveVoiceMode ? 'End Live Voice Chat' : 'Start Live Voice Chat'}
-                  className={`mr-1 inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[11px] font-bold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-white cursor-pointer ${
-                    liveVoiceMode
-                      ? 'bg-red-500 text-white hover:bg-red-600'
-                      : 'bg-[#FFAF00] text-black hover:bg-amber-400'
-                  }`}
+                  aria-label="Back to chat"
+                  title="Back to chat"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAF00] cursor-pointer"
                 >
-                  {liveVoiceMode ? <PhoneOff size={13} /> : <PhoneCall size={13} />}
-                  <span className="hidden sm:inline">
-                    {liveVoiceMode ? 'End call' : 'Voice chat'}
-                  </span>
+                  <MessageSquare size={17} />
                 </button>
-
                 <button
                   type="button"
-                  onClick={() => {
-                    const next = !voiceEnabled;
-                    setVoiceEnabled(next);
-                    if (!next && typeof window !== 'undefined') {
-                      window.speechSynthesis?.cancel();
-                      setIsSpeaking(false);
-                    }
-                  }}
-                  title={voiceEnabled ? 'Mute voice' : 'Unmute voice'}
+                  onClick={toggleMute}
                   aria-label={voiceEnabled ? 'Mute voice' : 'Unmute voice'}
-                  className={headerBtn}
+                  title={voiceEnabled ? 'Mute voice' : 'Unmute voice'}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAF00] cursor-pointer"
                 >
-                  {voiceEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleResetChat}
-                  title="Reset conversation"
-                  aria-label="Reset conversation"
-                  className={headerBtn}
-                >
-                  <RotateCcw size={15} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsFullScreen((prev) => !prev)}
-                  title={isFullScreen ? 'Exit full screen' : 'Expand full screen'}
-                  aria-label={isFullScreen ? 'Exit full screen' : 'Expand full screen'}
-                  className={`${headerBtn} hidden sm:flex`}
-                >
-                  {isFullScreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsOpen(false);
-                    setIsFullScreen(false);
-                    setLiveVoiceMode(false);
-                    if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
-                    recognitionRef.current?.stop?.();
-                    if (typeof window !== 'undefined') window.speechSynthesis?.cancel();
-                  }}
-                  aria-label="Close assistant"
-                  className={headerBtn}
-                >
-                  <X size={17} />
+                  {voiceEnabled ? <Volume2 size={17} /> : <VolumeX size={17} />}
                 </button>
               </div>
-            </div>
-          </div>
 
-          {/* Live voice stage */}
-          {liveVoiceMode && (
-            <div className="flex flex-col items-center gap-3 border-b border-amber-500/20 bg-gradient-to-b from-amber-500/15 to-transparent px-4 py-5">
-              <div className="relative flex h-20 w-20 items-center justify-center">
-                {voiceActive && (
-                  <span
-                    className="pva-orb absolute inset-0 rounded-full bg-[#FFAF00]"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-[#FFAF00] text-black shadow-lg shadow-amber-500/40">
-                  <Bot size={28} />
-                </span>
-              </div>
-
-              <div className="flex h-5 items-center gap-1" aria-hidden="true">
-                {[0, 1, 2, 3, 4, 5, 6].map((n) => (
-                  <span
-                    key={n}
-                    className={`h-5 w-1 rounded-full bg-[#FFAF00] ${
-                      voiceActive ? 'pva-bar' : 'scale-y-[.3]'
-                    }`}
-                    style={{ animationDelay: `${n * 0.1}s` }}
-                  />
-                ))}
-              </div>
-
-              <div className="text-center">
-                <p className="text-sm font-bold text-amber-800 dark:text-[#FFAF00]">
-                  {isSpeaking
-                    ? "Zikrullah's Assistant is speaking..."
-                    : isListening
-                      ? 'Listening — speak your full question...'
-                      : 'Waiting to listen...'}
-                </p>
-                <p className="mt-0.5 text-[11px] text-gray-600 dark:text-gray-400">
-                  Replies after you finish speaking
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Conversation */}
-          <div
-            className={`pva-scroll flex-1 space-y-4 overflow-y-auto bg-gray-50/70 py-5 dark:bg-[#070D1A] ${
-              isFullScreen
-                ? 'px-4 text-sm sm:px-[max(2rem,calc((100%-48rem)/2))] sm:text-base'
-                : 'px-4 text-[13px] sm:text-sm'
-            }`}
-          >
-            {messages.map((msg, idx) => {
-              const isUser = msg.role === 'user';
-              return (
+              <div className="flex flex-1 flex-col items-center justify-center gap-8 px-6">
                 <div
-                  key={idx}
-                  className={`pva-msg flex items-end gap-2 ${
-                    isUser ? 'flex-row-reverse' : 'flex-row'
-                  }`}
+                  className={`pva-orb-wrap relative h-44 w-44 sm:h-52 sm:w-52 ${
+                    voiceActive ? 'is-active' : ''
+                  } ${isSpeaking ? 'is-speaking' : ''}`}
+                  role="img"
+                  aria-label={voiceActive ? 'Voice assistant is active' : 'Voice assistant is idle'}
                 >
-                  <div
-                    className={`mb-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
-                      isUser
-                        ? 'bg-slate-900 text-white dark:bg-slate-700'
-                        : 'bg-[#FFAF00] text-black'
-                    }`}
-                  >
-                    {isUser ? <User size={14} /> : <Bot size={15} />}
-                  </div>
+                  <style>{`
+                    .pva-orb-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
 
-                  <div
-                    className={`max-w-[82%] px-4 py-2.5 leading-relaxed shadow-sm ${
-                      isUser
-                        ? 'rounded-2xl rounded-br-md bg-[#FFAF00] font-medium text-black'
-                        : 'rounded-2xl rounded-bl-md border border-gray-200 bg-white text-gray-800 dark:border-slate-800 dark:bg-[#0F172A] dark:text-slate-200'
-                    }`}
-                  >
-                    {isUser ? msg.text : renderFormattedText(msg.text)}
-                    {isTyping && idx === messages.length - 1 && !isUser && (
-                      <span className="ml-1 inline-block h-3.5 w-1.5 animate-pulse bg-[#FFAF00] align-middle" />
-                    )}
-                    {msg.link && (
-                      <div className="mt-2.5">
-                        <Link
-                          href={msg.link.href}
-                          onClick={() => {
-                            setIsOpen(false);
-                            setIsFullScreen(false);
-                          }}
-                          className="inline-flex items-center gap-1 rounded-full border border-[#FFAF00]/60 bg-[#FFAF00]/10 px-3 py-1 text-xs font-semibold text-amber-700 transition hover:bg-[#FFAF00] hover:text-black dark:text-[#FFAF00] dark:hover:text-black"
-                        >
-                          {msg.link.label}
-                          <ArrowUpRight size={13} />
-                        </Link>
-                      </div>
-                    )}
+                    /* soft outer glow */
+                    .pva-orb-glow {
+                      position: absolute; inset: -22%;
+                      border-radius: 50%;
+                      background: radial-gradient(circle, rgba(40,90,255,.55) 0%, rgba(40,90,255,.18) 45%, transparent 70%);
+                      filter: blur(14px);
+                      animation: pva-orb-breathe 5s ease-in-out infinite;
+                    }
+
+                    /* the liquid body */
+                    .pva-orb-body {
+                      position: relative; width: 82%; height: 82%;
+                      overflow: hidden;
+                      background: radial-gradient(circle at 50% 52%, #01030f 0%, #020718 52%, rgba(22,60,255,.38) 82%, #2b5dff 100%);
+                      box-shadow:
+                        0 0 26px 4px rgba(40,90,255,.6),
+                        inset 0 0 22px 5px rgba(46,98,255,.85),
+                        inset 0 0 60px 6px rgba(20,50,230,.35);
+                      border-radius: 58% 42% 52% 48% / 46% 56% 44% 54%;
+                      animation:
+                        pva-orb-morph 9s ease-in-out infinite,
+                        pva-orb-breathe 5s ease-in-out infinite;
+                    }
+
+                    /* bright blue blob (top right) and violet blob (bottom left) orbit inside */
+                    .pva-orb-spin { position: absolute; inset: 0; }
+                    .pva-orb-spin.a { animation: pva-orb-rot 14s linear infinite; }
+                    .pva-orb-spin.b { animation: pva-orb-rot 18s linear infinite reverse; }
+                    .pva-orb-blob {
+                      position: absolute; border-radius: 50%; filter: blur(14px);
+                    }
+                    .pva-orb-blob.blue {
+                      width: 46%; height: 46%; top: 6%; right: 6%;
+                      background: radial-gradient(circle, #2f7bff 0%, rgba(30,100,255,.55) 45%, transparent 72%);
+                    }
+                    .pva-orb-blob.violet {
+                      width: 40%; height: 40%; bottom: 6%; left: 8%;
+                      background: radial-gradient(circle, #9a55ff 0%, rgba(110,70,255,.55) 45%, transparent 72%);
+                    }
+
+                    /* ACTIVE: faster, bigger, beating */
+                    .pva-orb-wrap.is-active .pva-orb-body {
+                      animation:
+                        pva-orb-morph 2.6s ease-in-out infinite,
+                        pva-orb-beat .85s ease-in-out infinite;
+                    }
+                    .pva-orb-wrap.is-speaking .pva-orb-body { animation-duration: 2.2s, .7s; }
+                    .pva-orb-wrap.is-active .pva-orb-glow { animation: pva-orb-beat .85s ease-in-out infinite; }
+                    .pva-orb-wrap.is-active .pva-orb-spin.a { animation-duration: 4.5s; }
+                    .pva-orb-wrap.is-active .pva-orb-spin.b { animation-duration: 6s; }
+
+                    @keyframes pva-orb-morph {
+                      0%, 100% { border-radius: 58% 42% 52% 48% / 46% 56% 44% 54%; }
+                      25%      { border-radius: 46% 54% 44% 56% / 58% 44% 56% 42%; }
+                      50%      { border-radius: 54% 46% 58% 42% / 44% 52% 48% 56%; }
+                      75%      { border-radius: 44% 56% 48% 52% / 54% 46% 54% 46%; }
+                    }
+                    @keyframes pva-orb-rot { to { transform: rotate(360deg); } }
+                    @keyframes pva-orb-breathe {
+                      0%, 100% { transform: scale(1); }
+                      50%      { transform: scale(1.04); }
+                    }
+                    @keyframes pva-orb-beat {
+                      0%, 100% { transform: scale(1); }
+                      30%      { transform: scale(1.1); }
+                      60%      { transform: scale(.97); }
+                    }
+
+                    @media (prefers-reduced-motion: reduce) {
+                      .pva-orb-glow, .pva-orb-body, .pva-orb-spin { animation: none !important; }
+                    }
+                  `}</style>
+
+                  <span className="pva-orb-glow" aria-hidden="true" />
+                  <div className="pva-orb-body" aria-hidden="true">
+                    <span className="pva-orb-spin a">
+                      <span className="pva-orb-blob blue" />
+                    </span>
+                    <span className="pva-orb-spin b">
+                      <span className="pva-orb-blob violet" />
+                    </span>
                   </div>
                 </div>
-              );
-            })}
 
-            {/* Fresh chat: suggestion cards */}
-            {isFreshChat && (
-              <div className="pva-msg pt-1">
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="min-h-[3.5rem] max-w-xs text-center" aria-live="polite">
+                  <p className="text-sm font-semibold text-white">
+                    {isSpeaking
+                      ? 'Speaking...'
+                      : isListening
+                        ? 'Listening...'
+                        : isTyping
+                          ? 'Thinking...'
+                          : 'Tap the mic to talk'}
+                  </p>
+                  {isListening && input && (
+                    <p className="mt-1 line-clamp-2 text-xs text-gray-400">{input}</p>
+                  )}
+                </div>
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSend();
+                }}
+                className="flex items-center gap-2 p-3 pb-4"
+              >
+                <div className="flex h-12 min-w-0 flex-1 items-center rounded-full bg-white/10 px-4">
+                  <input
+                    type="text"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    aria-label="Type your question"
+                    placeholder="Ask Zikrullah's AI"
+                    className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-gray-500"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleSingleMic}
+                  aria-label={isListening ? 'Stop and send' : 'Start talking'}
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAF00] cursor-pointer ${
+                    isListening ? 'bg-red-500 hover:bg-red-600' : 'bg-white/10 hover:bg-white/20'
+                  }`}
+                >
+                  {isListening ? <Mic size={19} /> : <MicOff size={19} />}
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleLiveVoiceChat}
+                  aria-label="End voice chat"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-black transition hover:bg-gray-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAF00] cursor-pointer"
+                >
+                  <X size={20} />
+                </button>
+              </form>
+            </>
+          ) : (
+            /* ---------------- Chat screen ---------------- */
+            <>
+              <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">AI Assistant</p>
+                  <p className="truncate text-[11px] text-gray-500 dark:text-gray-400" aria-live="polite">
+                    {statusText}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={toggleMute}
+                    title={voiceEnabled ? 'Mute voice' : 'Unmute voice'}
+                    aria-label={voiceEnabled ? 'Mute voice' : 'Unmute voice'}
+                    className={circleBtn}
+                  >
+                    {voiceEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleResetChat}
+                    title="Reset conversation"
+                    aria-label="Reset conversation"
+                    className={circleBtn}
+                  >
+                    <RotateCcw size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsFullScreen((prev) => !prev)}
+                    title={isFullScreen ? 'Exit full screen' : 'Expand full screen'}
+                    aria-label={isFullScreen ? 'Exit full screen' : 'Expand full screen'}
+                    className={`${circleBtn} hidden sm:flex`}
+                  >
+                    {isFullScreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={closeAssistant}
+                    aria-label="Close assistant"
+                    className={circleBtn}
+                  >
+                    <X size={17} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Conversation */}
+              <div
+                className={`pva-scroll flex-1 space-y-6 overflow-y-auto px-4 py-4 ${fsPad} ${
+                  isFullScreen ? 'text-base' : 'text-[15px]'
+                }`}
+              >
+                {messages.map((msg, idx) => {
+                  const isUser = msg.role === 'user';
+                  const isStreamingThis = isTyping && idx === messages.length - 1 && !isUser;
+
+                  if (isUser) {
+                    return (
+                      <div key={idx} className="pva-msg flex justify-end">
+                        <div className="max-w-[85%] rounded-3xl bg-[#FFAF00] px-4 py-2.5 font-medium leading-snug text-black">
+                          {msg.text}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div key={idx} className="pva-msg">
+                      <div className="leading-7 text-gray-900 dark:text-gray-100">
+                        {renderFormattedText(msg.text)}
+                        {isStreamingThis && (
+                          <span className="ml-1 inline-block h-4 w-1.5 animate-pulse bg-[#FFAF00] align-middle" />
+                        )}
+                      </div>
+
+                      {msg.link && (
+                        <div className="mt-3">
+                          <Link
+                            href={msg.link.href}
+                            onClick={() => {
+                              setIsOpen(false);
+                              setIsFullScreen(false);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-full border border-[#FFAF00]/60 bg-[#FFAF00]/10 px-3.5 py-1.5 text-xs font-semibold text-amber-700 transition hover:bg-[#FFAF00] hover:text-black dark:text-[#FFAF00] dark:hover:text-black"
+                          >
+                            {msg.link.label}
+                            <ArrowUpRight size={13} />
+                          </Link>
+                        </div>
+                      )}
+
+                      {!isStreamingThis && msg.text && (
+                        <div className="-ml-2 mt-2 flex items-center gap-0.5">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyMessage(msg.text, idx)}
+                            title="Copy"
+                            aria-label="Copy reply"
+                            className={actionBtn}
+                          >
+                            {copiedIdx === idx ? (
+                              <Check size={16} className="text-emerald-500" />
+                            ) : (
+                              <Copy size={16} />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleFeedback(idx, 'up')}
+                            title="Good reply"
+                            aria-label="Good reply"
+                            aria-pressed={feedback[idx] === 'up'}
+                            className={`${actionBtn} ${
+                              feedback[idx] === 'up' ? '!text-amber-600 dark:!text-[#FFAF00]' : ''
+                            }`}
+                          >
+                            <ThumbsUp
+                              size={16}
+                              className={feedback[idx] === 'up' ? 'fill-current' : ''}
+                            />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleFeedback(idx, 'down')}
+                            title="Bad reply"
+                            aria-label="Bad reply"
+                            aria-pressed={feedback[idx] === 'down'}
+                            className={`${actionBtn} ${
+                              feedback[idx] === 'down' ? '!text-red-500' : ''
+                            }`}
+                          >
+                            <ThumbsDown
+                              size={16}
+                              className={feedback[idx] === 'down' ? 'fill-current' : ''}
+                            />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleSpeakMessage(msg.text)}
+                            title={isSpeaking ? 'Stop' : 'Read aloud'}
+                            aria-label={isSpeaking ? 'Stop reading' : 'Read aloud'}
+                            className={actionBtn}
+                          >
+                            <Volume2 size={16} />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* Fresh chat: suggestion cards */}
+                {isFreshChat && (
+                  <div className="pva-msg pt-2">
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {suggestions.map((question) => (
+                        <button
+                          key={question}
+                          type="button"
+                          onClick={() => handleSend(question)}
+                          className="rounded-2xl border border-gray-200 px-3.5 py-3 text-left text-[13px] font-medium text-gray-700 transition hover:border-[#FFAF00] hover:bg-[#FFAF00]/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAF00] dark:border-white/10 dark:text-gray-200 dark:hover:border-[#FFAF00] cursor-pointer"
+                        >
+                          {question}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div ref={listEndRef} />
+              </div>
+
+              {/* Follow-up chips */}
+              {!isFreshChat && (
+                <div className={`pva-hide-scroll flex gap-2 overflow-x-auto px-3 pb-2 ${fsPad}`}>
                   {suggestions.map((question) => (
                     <button
                       key={question}
                       type="button"
                       onClick={() => handleSend(question)}
-                      className="rounded-2xl border border-gray-200 bg-white px-3.5 py-3 text-left text-xs font-medium text-gray-700 shadow-sm transition hover:-translate-y-0.5 hover:border-[#FFAF00] hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAF00] dark:border-slate-800 dark:bg-[#0F172A] dark:text-slate-200 dark:hover:border-[#FFAF00] cursor-pointer"
+                      className="shrink-0 whitespace-nowrap rounded-full border border-gray-300 px-3 py-1.5 text-[11px] font-medium text-gray-700 transition hover:border-[#FFAF00] hover:text-amber-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAF00] dark:border-white/15 dark:text-gray-200 dark:hover:text-[#FFAF00] cursor-pointer"
                     >
                       {question}
                     </button>
                   ))}
                 </div>
-              </div>
-            )}
-            <div ref={listEndRef} />
-          </div>
+              )}
 
-          {/* Follow-up chips (after the first message) */}
-          {!isFreshChat && (
-            <div
-              className={`pva-hide-scroll flex gap-2 overflow-x-auto border-t border-gray-200/80 bg-white px-3 py-2 dark:border-slate-800/80 dark:bg-[#0B1120] ${
-                isFullScreen ? 'sm:px-[max(0.75rem,calc((100%-48rem)/2))]' : ''
-              }`}
-            >
-              {suggestions.map((question) => (
-                <button
-                  key={question}
-                  type="button"
-                  onClick={() => handleSend(question)}
-                  className="shrink-0 whitespace-nowrap rounded-full border border-gray-300 bg-white px-3 py-1.5 text-[11px] font-medium text-gray-700 transition hover:border-[#FFAF00] hover:text-amber-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAF00] dark:border-slate-700 dark:bg-transparent dark:text-slate-200 dark:hover:text-[#FFAF00] cursor-pointer"
+              {/* Input */}
+              <div className={`px-3 pb-3 pt-1 ${fsPad}`}>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleSend();
+                  }}
+                  className="flex items-center gap-1 rounded-full bg-gray-100 p-1.5 pl-4 transition focus-within:ring-2 focus-within:ring-[#FFAF00]/50 dark:bg-[#1c1c1c]"
                 >
-                  {question}
-                </button>
-              ))}
-            </div>
+                  <input
+                    type="text"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    aria-label="Type your question"
+                    placeholder={isListening ? 'Listening to your voice...' : 'Ask anything about Zikrullah'}
+                    className="h-10 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-gray-500 dark:placeholder:text-gray-500"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={toggleSingleMic}
+                    title={isListening ? 'Done speaking — send now' : 'Speak your question'}
+                    aria-label={isListening ? 'Stop and send' : 'Speak your question'}
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAF00] cursor-pointer ${
+                      isListening
+                        ? 'animate-pulse bg-red-500 text-white'
+                        : 'text-gray-700 hover:bg-black/5 dark:text-gray-200 dark:hover:bg-white/10'
+                    }`}
+                  >
+                    {isListening ? <MicOff size={18} /> : <Mic size={18} />}
+                  </button>
+
+                  {input.trim() ? (
+                    <button
+                      key="send"
+                      type="submit"
+                      disabled={isTyping}
+                      aria-label="Send message"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFAF00] text-black transition hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/60 disabled:opacity-40 cursor-pointer"
+                    >
+                      <Send size={17} />
+                    </button>
+                  ) : (
+                    <button
+                      key="voice"
+                      type="button"
+                      onClick={toggleLiveVoiceChat}
+                      title="Start voice chat"
+                      aria-label="Start voice chat"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFAF00] text-black transition hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/60 cursor-pointer"
+                    >
+                      <AudioLines size={18} />
+                    </button>
+                  )}
+                </form>
+              </div>
+            </>
           )}
-
-          {/* Input & mic bar */}
-          <div
-            className={`border-t border-gray-200 bg-white px-3 pb-2 pt-3 dark:border-slate-800 dark:bg-[#0B1120] ${
-              isFullScreen ? 'sm:px-[max(0.75rem,calc((100%-48rem)/2))]' : ''
-            }`}
-          >
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleSend();
-              }}
-              className="flex items-center gap-2 rounded-full border border-gray-300 bg-gray-50 p-1.5 transition focus-within:border-[#FFAF00] focus-within:ring-2 focus-within:ring-[#FFAF00]/30 dark:border-slate-700 dark:bg-[#020617]"
-            >
-              <button
-                type="button"
-                onClick={toggleSingleMic}
-                title={isListening ? 'Done speaking — send now' : 'Speak full question'}
-                aria-label={isListening ? 'Stop and send' : 'Speak your question'}
-                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAF00] cursor-pointer ${
-                  isListening
-                    ? 'animate-pulse bg-red-500 text-white'
-                    : 'bg-white text-amber-600 shadow-sm hover:bg-[#FFAF00]/15 dark:bg-[#0B1120] dark:text-[#FFAF00]'
-                }`}
-              >
-                {isListening ? <MicOff size={17} /> : <Mic size={17} />}
-              </button>
-
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                aria-label="Type your question"
-                placeholder={
-                  isListening
-                    ? 'Listening to your voice...'
-                    : 'Ask anything about Md Zikrullah...'
-                }
-                className="h-10 min-w-0 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-gray-400 dark:placeholder:text-slate-500"
-              />
-
-              <button
-                type="submit"
-                disabled={!input.trim() || isTyping}
-                aria-label="Send message"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFAF00] text-black shadow-md shadow-amber-500/30 transition hover:bg-amber-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-black/60 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none cursor-pointer"
-              >
-                <Send size={16} />
-              </button>
-            </form>
-
-            <p className="mt-2 text-center text-[10px] text-gray-400 dark:text-slate-500">
-              Answers come from Zikrullah&apos;s portfolio details.
-            </p>
-          </div>
         </div>
       )}
     </div>

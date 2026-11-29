@@ -182,7 +182,7 @@ export default function ServicesPage() {
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
-              href="/getquote"
+              href="/quote"
               className="inline-flex h-12 w-auto px-4 items-center justify-center gap-2 rounded-full bg-[#FFAF00] px-7 text-sm font-semibold text-black shadow-md shadow-amber-500/20 transition hover:bg-amber-400"
             >
               <span>Request a Quote</span>
@@ -354,7 +354,7 @@ export default function ServicesPage() {
 
           <div className="relative mt-8 flex flex-wrap items-center justify-center gap-4">
             <Link
-              href="/getquote"
+              href="/quote"
               className="inline-flex h-12 w-auto px-4 items-center justify-center gap-2 rounded-full bg-[#FFAF00] px-7 text-sm font-semibold text-black shadow-md shadow-amber-500/20 transition hover:bg-amber-400"
             >
               <span>Get a Free Quote</span>

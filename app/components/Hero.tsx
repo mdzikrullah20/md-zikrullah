@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { ArrowDown, Github, Linkedin, Mail, Twitter } from "lucide-react";
+import { ArrowDown, Github, Linkedin, Mail, Twitter,FileText } from "lucide-react";
 import Image from "next/image";
 
 export default function Hero() {
@@ -69,6 +69,11 @@ export default function Hero() {
       href: "mailto:work.zikrullah@gmail.com",
       label: "Email",
     },
+     {
+    icon: <FileText className="w-5 h-5" />,
+    href: "/resume",
+    label: "Resume",
+  },
   ];
 
   return (
