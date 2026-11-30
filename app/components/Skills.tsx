@@ -132,23 +132,12 @@ const containerVariants = {
   }
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, scale: 0.8, y: 30 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: {
-      type: "spring",
-      stiffness: 100,
-      damping: 12
-    }
-  }
-};
-
 function Skills() {
   return (
-     <section id="skills" className="relative min-h-screen pt-20 pb-12 flex flex-col justify-center items-center overflow-hidden bg-slate-50 dark:bg-[#020617] transition-colors duration-300">
+    <section
+      id="skills"
+      className="relative min-h-screen pt-20 pb-12 flex flex-col justify-center items-center overflow-hidden bg-slate-50 dark:bg-[#020617] transition-colors duration-300"
+    >
       {/* Animated Background Orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div 
@@ -161,7 +150,7 @@ function Skills() {
             repeat: Infinity,
             ease: "easeInOut"
           }}
-          className="absolute top-20 -left-20 w-96 h-96  rounded-full blur-3xl"
+          className="absolute top-20 -left-20 w-96 h-96 rounded-full blur-3xl"
         />
         <motion.div 
           animate={{ 
@@ -192,18 +181,17 @@ function Skills() {
       </div>
 
       {/* Grid Pattern Overlay */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f0a_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f0a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)]"></div>
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f0a_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f0a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)]" />
 
-      <div className="relative z-10 max-w-7xl mx-auto">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: -30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8, type: "spring" }}
-          className="text-center mb-20"
+          className="text-center mb-12 sm:mb-20"
         >
-         
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -219,26 +207,25 @@ function Skills() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.5, duration: 0.8 }}
-            className="text-gray-600 dark:text-gray-400 text-base max-w-3xl mx-auto leading-relaxed"
+            className="text-gray-600 dark:text-gray-400 text-sm sm:text-base max-w-3xl mx-auto leading-relaxed"
           >
             Mastering modern technologies to build exceptional digital experiences
-            <br/>
-             Always exploring new technologies and expanding my toolkit
+            <br />
+            Always exploring new technologies and expanding my toolkit
           </motion.p>
         </motion.div>
 
-        {/* Skills Grid */}
+        {/* Skills Grid: 4 cards per row on mobile */}
         <motion.div
           variants={containerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-100px" }}
-          className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6 lg:gap-8"
+          className="grid grid-cols-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5 sm:gap-6 lg:gap-8"
         >
           {skills.map((skill, index) => (
             <motion.div
               key={index}
-              // variants={itemVariants}
               whileHover={{
                 y: -12,
                 scale: 1.05,
@@ -250,13 +237,13 @@ function Skills() {
               <motion.div
                 initial={{ opacity: 0 }}
                 whileHover={{ opacity: 1 }}
-                className={`absolute -inset-0.5 bg-gradient-to-r ${skill.gradient} rounded-3xl blur-lg opacity-0 group-hover:opacity-75 transition duration-500`}
+                className={`absolute -inset-0.5 bg-gradient-to-r ${skill.gradient} rounded-2xl sm:rounded-3xl blur-lg opacity-0 group-hover:opacity-75 transition duration-500`}
               />
               
               {/* Card */}
-              <div className="cursor-pointer relative h-full bg-white/90 dark:bg-gradient-to-br dark:from-gray-800/90 dark:to-gray-900/90 backdrop-blur-xl rounded-3xl p-8 border border-gray-200 dark:border-gray-700/50 group-hover:border-gray-300 dark:group-hover:border-gray-600 shadow-sm dark:shadow-none transition-all duration-300">
+              <div className="cursor-pointer relative h-full bg-white/90 dark:bg-gradient-to-br dark:from-gray-800/90 dark:to-gray-900/90 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-2.5 sm:p-6 lg:p-8 border border-gray-200 dark:border-gray-700/50 group-hover:border-gray-300 dark:group-hover:border-gray-600 shadow-sm dark:shadow-none transition-all duration-300">
                 {/* Shine Effect */}
-                <div className="absolute inset-0 rounded-3xl overflow-hidden">
+                <div className="absolute inset-0 rounded-2xl sm:rounded-3xl overflow-hidden">
                   <motion.div
                     initial={{ x: "-100%", y: "-100%" }}
                     whileHover={{ x: "100%", y: "100%" }}
@@ -267,16 +254,16 @@ function Skills() {
                 </div>
 
                 {/* Content */}
-                <div className="relative flex flex-col items-center justify-center space-y-5">
+                <div className="relative flex flex-col items-center justify-center space-y-2 sm:space-y-4 lg:space-y-5">
                   {/* Icon Container */}
                   <motion.div
                     whileHover={{ rotate: [0, -10, 10, -10, 0] }}
                     transition={{ duration: 0.5 }}
                     className="relative"
                   >
-                    <div className={`absolute inset-0 bg-gradient-to-br ${skill.gradient} rounded-2xl blur-xl opacity-50 group-hover:opacity-100 transition-opacity duration-300`} />
-                    <div className={`relative w-20 h-20 rounded-2xl bg-gradient-to-br ${skill.gradient} p-0.5 ${skill.shadow} group-hover:shadow-2xl transition-shadow duration-300`}>
-                      <div className={`w-full h-full rounded-2xl ${skill.isDark ? 'bg-white' : 'bg-gray-100 dark:bg-gray-950'} p-3 flex items-center justify-center`}>
+                    <div className={`absolute inset-0 bg-gradient-to-br ${skill.gradient} rounded-xl sm:rounded-2xl blur-xl opacity-50 group-hover:opacity-100 transition-opacity duration-300`} />
+                    <div className={`relative w-11 h-11 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-xl sm:rounded-2xl bg-gradient-to-br ${skill.gradient} p-0.5 ${skill.shadow} group-hover:shadow-2xl transition-shadow duration-300`}>
+                      <div className={`w-full h-full rounded-xl sm:rounded-2xl ${skill.isDark ? 'bg-white' : 'bg-gray-100 dark:bg-gray-950'} p-2 sm:p-3 flex items-center justify-center`}>
                         <img
                           src={skill.image}
                           alt={skill.name}
@@ -287,16 +274,12 @@ function Skills() {
                   </motion.div>
 
                   {/* Skill Name */}
-                  <div className="text-center space-y-1">
-                    <h3 className="text-gray-900 dark:text-white font-bold text-base group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-purple-500 group-hover:to-pink-500 dark:group-hover:from-purple-400 dark:group-hover:to-pink-400 group-hover:bg-clip-text transition-all duration-300">
+                  <div className="text-center">
+                    <h3 className="text-gray-900 dark:text-white font-bold text-[10px] leading-tight sm:text-sm lg:text-base line-clamp-2 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-purple-500 group-hover:to-pink-500 dark:group-hover:from-purple-400 dark:group-hover:to-pink-400 group-hover:bg-clip-text transition-all duration-300">
                       {skill.name}
                     </h3>
                   </div>
                 </div>
-
-                {/* Corner Decorations */}
-                {/* <div className="absolute top-3 right-3 w-2 h-2 bg-purple-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" /> */}
-                {/* <div className="absolute bottom-3 left-3 w-2 h-2 bg-blue-400 rounded-full opacity-0 group-hover:opacity-100 transition-opacity" /> */}
               </div>
             </motion.div>
           ))}

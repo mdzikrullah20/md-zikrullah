@@ -918,9 +918,14 @@ export default function PortfolioVoiceAssistant() {
     recognition.start();
   };
 
-  const speakText = (text: string, autoContinueCall = false) => {
+  const speakText = (
+    text: string,
+    options: { autoContinueCall?: boolean; force?: boolean } = {}
+  ) => {
+    const { autoContinueCall = false, force = false } = options;
+
     if (
-      !voiceEnabled ||
+      (!force && !voiceEnabled) ||
       typeof window === 'undefined' ||
       !('speechSynthesis' in window)
     ) {
@@ -957,7 +962,7 @@ export default function PortfolioVoiceAssistant() {
   const streamAssistantMessage = (
     fullText: string,
     link: { label: string; href: string } | null,
-    autoContinueCall: boolean
+    autoSpeakInCall: boolean
   ) => {
     if (streamTimerRef.current) clearInterval(streamTimerRef.current);
 
@@ -967,7 +972,10 @@ export default function PortfolioVoiceAssistant() {
     const words = fullText.split(' ');
     let index = 0;
 
-    speakText(fullText, autoContinueCall);
+    // Chat mode me auto-speak band: sirf live voice mode me bolta hai
+    if (autoSpeakInCall) {
+      speakText(fullText, { autoContinueCall: true });
+    }
 
     streamTimerRef.current = setInterval(() => {
       index += 3;
@@ -996,9 +1004,6 @@ export default function PortfolioVoiceAssistant() {
 
   const handleOpenAssistant = () => {
     setIsOpen(true);
-    if (messages.length === 1) {
-      speakText(INITIAL_GREETING, false);
-    }
   };
 
   const handleSend = (overrideText?: string) => {
@@ -1037,7 +1042,7 @@ export default function PortfolioVoiceAssistant() {
       const intro =
         "I'm listening. Speak your question and I'll answer once you finish.";
       setMessages((prev) => [...prev, { role: 'assistant', text: intro, link: null }]);
-      speakText(intro, true);
+      speakText(intro, { autoContinueCall: true });
     } else {
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
       recognitionRef.current?.stop?.();
@@ -1084,13 +1089,14 @@ export default function PortfolioVoiceAssistant() {
     });
   };
 
+  // Chat message ke niche diya gaya voice button click karne par hi bolega
   const handleSpeakMessage = (text: string) => {
     if (isSpeaking && typeof window !== 'undefined') {
       window.speechSynthesis?.cancel();
       setIsSpeaking(false);
       return;
     }
-    speakText(text, false);
+    speakText(text, { autoContinueCall: false, force: true });
   };
 
   const suggestions = getContextualSuggestions(memory.activeTopic);

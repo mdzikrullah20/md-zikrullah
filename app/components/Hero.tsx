@@ -14,6 +14,7 @@ export default function Hero() {
   useEffect(() => {
     const roles = [
       "Full-Stack Developer",
+      "AI/ML Enthusiast",
       "Frontend Developer",
       "React.js Specialist",
       "Next.js Developer",

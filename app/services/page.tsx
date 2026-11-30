@@ -1,375 +1,273 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
+  ArrowRight,
   ArrowUpRight,
-  Bot,
-  CheckCircle2,
   Code2,
+  Database,
   Gauge,
-  Globe,
-  Layers,
-  Server,
+  Layout,
+  MessageCircle,
+  Palette,
   ShoppingBag,
-  Sparkles,
 } from 'lucide-react';
 
-interface ServiceItem {
-  id: string;
+const WHATSAPP_NUMBER = '918084872966';
+
+interface ServiceCard {
+  number: string;
   title: string;
-  tagline: string;
   description: string;
-  deliverables: string[];
-  stack: string[];
-  icon: React.ElementType;
-  popular?: boolean;
+  problemSolved: string;
+  tools: string[];
+  glow: string;
+  iconGradient: string;
+  icon: React.ComponentType<{ size?: number; className?: string }>;
 }
 
-const SERVICES_DATA: ServiceItem[] = [
+const SERVICES: ServiceCard[] = [
   {
-    id: 'fullstack-web',
-    title: 'Full-Stack Web Applications',
-    tagline: 'End-to-End Scalable Products',
+    number: '01',
+    title: 'Web Development',
     description:
-      'Custom, production-ready web applications engineered with clean architecture, secure authentication, and responsive user interfaces.',
-    deliverables: [
-      'Custom Next.js & React frontend architecture',
-      'REST API & database schema design',
-      'Role-based authentication & admin dashboards',
-      'Production deployment & CI/CD setup',
-    ],
-    stack: ['Next.js', 'React', 'TypeScript', 'Node.js', 'MongoDB'],
+      'Building modern, responsive, and high-performance websites tailored to your business needs—from company portals and clinics to personal portfolios and landing pages.',
+    problemSolved:
+      'Turns slow or non-existent online presence into a fast, trustworthy site that brings real inquiries.',
+    tools: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Vercel'],
+    glow: 'from-amber-400/35 via-orange-500/20 to-transparent',
+    iconGradient: 'from-amber-400 to-orange-500',
     icon: Code2,
-    popular: true,
   },
   {
-    id: 'ecommerce',
-    title: 'E-Commerce & Catalog Platforms',
-    tagline: 'High-Converting Online Stores',
+    number: '02',
+    title: 'Frontend Development',
     description:
-      'Fast, mobile-first storefronts and product catalogs with cart workflows, invoicing, order tracking, and instant WhatsApp inquiry integration.',
-    deliverables: [
-      'Product catalog, filtering & search',
-      'Cart, checkout & automated invoicing',
-      'WhatsApp click-to-chat & EmailJS workflows',
-      'SEO-ready product pages & fast load times',
-    ],
-    stack: ['Next.js', 'Tailwind CSS', 'TypeScript', 'MySQL', 'Vercel'],
+      'Creating interactive, pixel-perfect, and visually appealing interfaces with smooth animations, clean component architecture, and seamless user experiences.',
+    problemSolved:
+      'Eliminates clunky layouts and rigid pages with responsive UI that feels effortless on mobile and desktop.',
+    tools: ['React.js', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion'],
+    glow: 'from-cyan-400/35 via-blue-500/20 to-transparent',
+    iconGradient: 'from-cyan-400 to-blue-500',
+    icon: Layout,
+  },
+  {
+    number: '03',
+    title: 'E-commerce Development',
+    description:
+      'Developing online stores with structured product listings, category filters, product detail views, shopping carts, WhatsApp ordering, and admin management.',
+    problemSolved:
+      'Makes browsing, filtering, and ordering products straightforward for customers while simplifying store updates.',
+    tools: ['Next.js', 'React', 'Node.js / PHP', 'MySQL', 'MongoDB'],
+    glow: 'from-emerald-400/35 via-teal-500/20 to-transparent',
+    iconGradient: 'from-emerald-400 to-teal-500',
     icon: ShoppingBag,
   },
   {
-    id: 'ai-integration',
-    title: 'AI Features & Automation',
-    tagline: 'Intelligent Web Workflows',
+    number: '04',
+    title: 'Full-Stack Development & APIs',
     description:
-      'Practical AI integrations for websites and internal tools—from automated appointment assistants and chatbots to structured content workflows.',
-    deliverables: [
-      'Custom LLM & API integrations',
-      'Automated booking & customer assistants',
-      'Structured prompt pipelines & FastAPI backends',
-      'Real-time streaming responses in React',
-    ],
-    stack: ['Python', 'FastAPI', 'Next.js', 'AI APIs', 'TypeScript'],
-    icon: Bot,
+      'Building complete web applications by connecting frontend interfaces with backend logic, REST APIs, authentication systems, and relational or NoSQL databases.',
+    problemSolved:
+      'Connects your UI with real-time data, secure user flows, automated emails, and third-party services.',
+    tools: ['Node.js', 'Express', 'Python / FastAPI', 'CodeIgniter 3', 'MySQL / MongoDB'],
+    glow: 'from-purple-400/35 via-pink-500/20 to-transparent',
+    iconGradient: 'from-purple-400 to-pink-500',
+    icon: Database,
   },
   {
-    id: 'business-websites',
-    title: 'Business & Clinic Websites',
-    tagline: 'Modern Digital Presence',
+    number: '05',
+    title: 'UI/UX & Website Redesign',
     description:
-      'Clean, high-contrast websites tailored for clinics, hospitals, startups, and local businesses looking to convert visitors into clients.',
-    deliverables: [
-      'Custom UI/UX tailored to your brand',
-      'Online appointment & contact forms',
-      'Local SEO & Google Maps visibility optimization',
-      'Mobile-responsive & accessible design',
-    ],
-    stack: ['Next.js', 'Tailwind CSS', 'Framer Motion', 'SEO'],
-    icon: Globe,
+      'Transforming outdated websites into modern, clean, intuitive, and user-friendly experiences with clearer navigation and maintainable code.',
+    problemSolved:
+      'Fixes high bounce rates and dated visuals with a sharper layout built to convert visitors into clients.',
+    tools: ['Figma', 'Tailwind CSS', 'Next.js', 'Responsive Design', 'Framer Motion'],
+    glow: 'from-indigo-400/35 via-violet-500/20 to-transparent',
+    iconGradient: 'from-indigo-400 to-violet-500',
+    icon: Palette,
   },
   {
-    id: 'api-backend',
-    title: 'Backend & API Development',
-    tagline: 'Reliable Server Architecture',
+    number: '06',
+    title: 'Performance & Optimization',
     description:
-      'Maintainable server-side systems, third-party API integrations, and structured relational or NoSQL databases built for reliability.',
-    deliverables: [
-      'RESTful API endpoints & documentation',
-      'MySQL & MongoDB database optimization',
-      'Payment, email & webhook integrations',
-      'Error handling, validation & rate limiting',
-    ],
-    stack: ['Node.js', 'Express.js', 'Python', 'MySQL', 'REST API'],
-    icon: Server,
-  },
-  {
-    id: 'ui-performance',
-    title: 'UI Modernization & Optimization',
-    tagline: 'Speed, Polish & Core Web Vitals',
-    description:
-      'Upgrade legacy interfaces into modern, animated experiences while improving Lighthouse scores, bundle size, and rendering speed.',
-    deliverables: [
-      'Dark/light theme & design system refresh',
-      'Framer Motion micro-interactions',
-      'Image, font & code-splitting optimization',
-      'TypeScript migration & clean refactoring',
-    ],
-    stack: ['React', 'Tailwind CSS', 'Framer Motion', 'TypeScript'],
+      'Improving website loading speed, technical SEO, accessibility, mobile responsiveness, and overall Core Web Vitals performance.',
+    problemSolved:
+      'Resolves slow load times and weak search visibility so users and search engines reach your pages faster.',
+    tools: ['Next.js SSR/SSG', 'Technical SEO', 'Code Splitting', 'MySQL Tuning'],
+    glow: 'from-yellow-400/35 via-amber-500/20 to-transparent',
+    iconGradient: 'from-yellow-400 to-amber-500',
     icon: Gauge,
   },
 ];
 
-const PROCESS_STEPS = [
-  {
-    step: '01',
-    title: 'Discovery & Scope',
-    description:
-      'We discuss your goals, target audience, features, and timeline to define a clear technical roadmap.',
-  },
-  {
-    step: '02',
-    title: 'UI/UX & Architecture',
-    description:
-      'I design clean wireframes, choose the right data models, and establish a consistent visual system.',
-  },
-  {
-    step: '03',
-    title: 'Agile Development',
-    description:
-      'Iterative full-stack implementation with regular progress previews so you can test features early.',
-  },
-  {
-    step: '04',
-    title: 'Launch & Support',
-    description:
-      'Production deployment, performance checks, SEO setup, and post-launch guidance.',
-  },
-];
-
 export default function ServicesPage() {
-  return (
-    <main className="relative min-h-screen overflow-hidden bg-white dark:bg-[#020617] text-gray-900 dark:text-white transition-colors duration-300">
-      {/* Subtle Ambient Glows */}
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#FFAF00]/10 blur-3xl" />
-        <div className="absolute -right-24 top-1/3 h-96 w-96 rounded-full bg-purple-500/10 blur-3xl" />
-      </div>
+  const whatsappHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    'Hi Zikrullah, I would like to discuss a website/web app project.'
+  )}`;
 
-      {/* ================= HERO ================= */}
-      <section className="mx-auto max-w-7xl px-6 pb-16 pt-28 lg:px-8">
+  return (
+    <main className="relative min-h-screen overflow-hidden bg-slate-50 px-6 py-24 text-gray-900 transition-colors duration-300 dark:bg-[#020617] dark:text-white sm:px-10 lg:px-16">
+      {/* Ambient Background Glows */}
+      <div className="pointer-events-none absolute -left-40 top-20 h-96 w-96 rounded-full bg-[#FFAF00]/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-40 top-1/3 h-96 w-96 rounded-full bg-purple-500/10 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-10 left-1/3 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl" />
+
+      {/* Subtle Grid Overlay */}
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f0a_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f0a_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_110%)]" />
+
+      <div className="relative z-10 mx-auto max-w-7xl">
+        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="max-w-4xl"
+          transition={{ duration: 0.5 }}
+          className="mx-auto max-w-3xl text-center"
         >
-        
 
-          <h1 className="text-4xl sm:text-5xl lg:text-4xl font-bold tracking-tight leading-tight text-gray-900 dark:text-white">
-            Turning Ideas Into{' '}
+          <h1 className="mt-5 text-4xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-5xl">
+            What I Can{' '}
             <span className="text-amber-600 dark:text-[#FFAF00]">
-              Scalable Software.
+              Do for You
             </span>
           </h1>
 
-          <p className="mt-6 max-w-2xl text-base sm:text-lg lg:text-xl leading-relaxed text-gray-600 dark:text-gray-400">
-            From high-converting business websites and e-commerce platforms to
-            full-stack web applications and AI integrations—built with clean code
-            and modern UI.
+          <p className="mt-5 text-base leading-7 text-gray-600 dark:text-gray-400 sm:text-lg">
+            I help businesses and individuals build modern, responsive, and
+            user-friendly digital experiences. From designing beautiful
+            interfaces to developing fully functional web applications, I turn
+            ideas into reliable digital solutions.
           </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Link
-              href="/quote"
-              className="inline-flex h-12 w-auto px-4 items-center justify-center gap-2 rounded-full bg-[#FFAF00] px-7 text-sm font-semibold text-black shadow-md shadow-amber-500/20 transition hover:bg-amber-400"
-            >
-              <span>Request a Quote</span>
-              <ArrowUpRight size={17} className="shrink-0" />
-            </Link>
-
-            <Link
-              href="/#projects"
-              className="inline-flex h-12 w-auto px-4 items-center justify-center gap-2 rounded-full border-2 border-[#FFAF00] px-7 text-sm font-semibold text-gray-900 dark:text-white transition hover:bg-[#FFAF00]/10"
-            >
-              <span>View Projects</span>
-            </Link>
-          </div>
         </motion.div>
-      </section>
 
-      {/* ================= SERVICES GRID ================= */}
-      <section className="mx-auto max-w-7xl px-6 pb-24 lg:px-8">
-        <div className="grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-          {SERVICES_DATA.map((service, index) => {
+        {/* 3-Column Service Cards Grid */}
+        <div className="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+          {SERVICES.map((service, idx) => {
             const Icon = service.icon;
+            const serviceQuoteHref = `/quote?service=${encodeURIComponent(
+              service.title
+            )}`;
 
             return (
-              <motion.div
-                key={service.id}
+              <motion.article
+                key={service.number}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.07 }}
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.45, delay: idx * 0.06 }}
                 whileHover={{ y: -6 }}
-                className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-[#0B1120] p-7 shadow-sm dark:shadow-xl dark:shadow-black/40 transition-all duration-300 hover:border-amber-500/60 dark:hover:border-[#FFAF00]/60"
+                className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-gray-200 bg-white/95 p-7 shadow-sm backdrop-blur-xl transition-colors duration-300 hover:border-[#FFAF00]/70 dark:border-slate-800/90 dark:bg-[#0B1120]/95 dark:shadow-2xl dark:shadow-black/40"
               >
-                {service.popular && (
-                  <span className="absolute right-5 top-5 rounded-full bg-[#FFAF00] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-black shadow-sm">
-                    Most Requested
-                  </span>
-                )}
+                {/* Hover Radial Glow */}
+                <div
+                  className={`pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-gradient-to-br ${service.glow} opacity-0 blur-2xl transition-opacity duration-500 group-hover:opacity-100`}
+                />
 
                 <div>
-                  <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100/80 dark:bg-yellow-900/50 text-amber-700 dark:text-[#FFAF00] transition-transform group-hover:scale-105">
-                    <Icon size={24} strokeWidth={1.7} />
+                  {/* Top Row: Glowing Icon + Number (01..06) */}
+                  <div className="relative flex items-center justify-between">
+                    <div className="relative">
+                      <div
+                        className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${service.iconGradient} opacity-40 blur-lg transition-opacity duration-300 group-hover:opacity-80`}
+                      />
+                      <div
+                        className={`relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${service.iconGradient} text-black shadow-md`}
+                      >
+                        <Icon size={22} />
+                      </div>
+                    </div>
+
+                    <span className="font-mono text-2xl font-bold tracking-tight text-gray-200 transition-colors group-hover:text-[#FFAF00]/70 dark:text-slate-800 dark:group-hover:text-[#FFAF00]/60">
+                      {service.number}
+                    </span>
                   </div>
 
-                  <p className="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-[#FFAF00]">
-                    {service.tagline}
-                  </p>
-
-                  <h2 className="mt-1.5 text-xl sm:text-2xl font-bold text-gray-900 dark:text-white transition-colors group-hover:text-amber-600 dark:group-hover:text-[#FFAF00]">
+                  {/* 1. Service Title */}
+                  <h2 className="mt-6 text-xl font-bold text-gray-900 dark:text-white">
                     {service.title}
                   </h2>
 
-                  <p className="mt-3 text-sm leading-relaxed text-gray-600 dark:text-gray-400">
+                  {/* 2. Short Description + Problem Solved */}
+                  <p className="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-400">
                     {service.description}
                   </p>
 
-                  {/* Deliverables */}
-                  <ul className="mt-6 space-y-2.5 border-t border-gray-200 dark:border-slate-800 pt-5">
-                    {service.deliverables.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-start gap-2.5 text-xs sm:text-sm text-gray-700 dark:text-slate-300"
-                      >
-                        <CheckCircle2
-                          size={16}
-                          className="mt-0.5 shrink-0 text-amber-600 dark:text-[#FFAF00]"
-                        />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <p className="mt-3 rounded-xl border border-gray-100 bg-slate-50/80 px-3.5 py-2.5 text-xs leading-5 text-gray-700 dark:border-slate-800/80 dark:bg-[#020617]/80 dark:text-slate-300">
+                    <span className="font-semibold text-amber-600 dark:text-[#FFAF00]">
+                      Outcome:{' '}
+                    </span>
+                    {service.problemSolved}
+                  </p>
                 </div>
 
-                {/* Stack & Aligned Card Action */}
-                <div className="mt-7 pt-5 border-t border-gray-200 dark:border-slate-800">
-                  <div className="mb-5 flex flex-wrap gap-1.5">
-                    {service.stack.map((tech) => (
+                {/* 3. Technologies / Tools + 4. CTA */}
+                <div className="mt-6 pt-5 border-t border-gray-100 dark:border-slate-800/80">
+                  <div className="flex flex-wrap gap-1.5">
+                    {service.tools.map((tool) => (
                       <span
-                        key={tech}
-                        className="rounded-lg border border-gray-200 dark:border-slate-700/80 bg-white dark:bg-[#020617] px-2.5 py-1 text-[11px] font-medium text-gray-700 dark:text-slate-300"
+                        key={tool}
+                        className="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-[11px] font-medium text-gray-700 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-300"
                       >
-                        {tech}
+                        {tool}
                       </span>
                     ))}
                   </div>
 
                   <Link
-                    href="/get-quote"
-                    className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border border-amber-500/40 dark:border-[#FFAF00]/40 bg-amber-50/60 dark:bg-[#FFAF00]/10 px-4 text-sm font-semibold text-amber-700 dark:text-[#FFAF00] transition hover:bg-[#FFAF00] hover:text-black hover:border-[#FFAF00]"
+                    href={serviceQuoteHref}
+                    className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-700 transition-colors group-hover:text-amber-600 dark:text-[#FFAF00] dark:group-hover:text-amber-300"
                   >
-                    <span>Start a project</span>
-                    <ArrowUpRight size={16} className="shrink-0" />
+                    <span>Let&apos;s Discuss</span>
+                    <ArrowRight
+                      size={16}
+                      className="transition-transform duration-300 group-hover:translate-x-1"
+                    />
                   </Link>
                 </div>
-              </motion.div>
+              </motion.article>
             );
           })}
         </div>
-      </section>
 
-      {/* ================= WORKFLOW PROCESS ================= */}
-      <section className="mx-auto max-w-7xl px-6 pb-24 lg:px-8">
+        {/* Bottom CTA */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mb-12 max-w-2xl"
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5 }}
+          className="mt-16 flex flex-col items-start justify-between gap-6 rounded-3xl border border-[#FFAF00]/40 bg-white p-8 shadow-sm dark:bg-[#0B1120] sm:p-10 lg:flex-row lg:items-center"
         >
-          <div className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-amber-600 dark:text-[#FFAF00]">
-            <Layers size={15} className="shrink-0" />
-            How I Work
+          <div>
+            <h2 className="text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">
+              Have a project in mind? Let&apos;s build something great together.
+            </h2>
+            <p className="mt-2 max-w-xl text-sm leading-6 text-gray-600 dark:text-gray-400 sm:text-base">
+              Share your requirements to get a clear timeline and quote, or
+              message directly on WhatsApp.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white">
-            From Concept to{' '}
-            <span className="text-amber-600 dark:text-[#FFAF00]">
-              Production.
-            </span>
-          </h2>
-        </motion.div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {PROCESS_STEPS.map((item, index) => (
-            <motion.div
-              key={item.step}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.08 }}
-              className="rounded-2xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-[#0B1120] p-6 shadow-sm"
-            >
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#FFAF00] text-xs font-bold text-black">
-                {item.step}
-              </span>
-
-              <h3 className="mt-5 text-lg font-bold text-gray-900 dark:text-white">
-                {item.title}
-              </h3>
-
-              <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-400">
-                {item.description}
-              </p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* ================= CTA BANNER ================= */}
-      <section className="mx-auto max-w-5xl px-6 pb-28">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="relative overflow-hidden rounded-3xl border border-gray-200 dark:border-slate-800 bg-white dark:bg-[#0B1120] px-8 py-14 text-center shadow-sm dark:shadow-2xl dark:shadow-black/50 md:px-12"
-        >
-          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#FFAF00]/15 blur-3xl" />
-
-          <h2 className="relative text-3xl font-bold tracking-tight text-gray-900 dark:text-white md:text-4xl">
-            Ready to build your{' '}
-            <span className="text-amber-600 dark:text-[#FFAF00]">
-              next project?
-            </span>
-          </h2>
-
-          <p className="relative mx-auto mt-4 max-w-xl text-base text-gray-600 dark:text-gray-400">
-            Share your project requirements, timeline, and goals—I&apos;ll get
-            back to you with a clear plan and estimate.
-          </p>
-
-          <div className="relative mt-8 flex flex-wrap items-center justify-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/quote"
-              className="inline-flex h-12 w-auto px-4 items-center justify-center gap-2 rounded-full bg-[#FFAF00] px-7 text-sm font-semibold text-black shadow-md shadow-amber-500/20 transition hover:bg-amber-400"
+              className="inline-flex items-center gap-2 rounded-full bg-[#FFAF00] px-6 py-3.5 text-sm font-semibold text-black shadow-md shadow-amber-500/20 transition hover:bg-amber-400"
             >
-              <span>Get a Free Quote</span>
-              <ArrowUpRight size={17} className="shrink-0" />
+              Get a Quote
+              <ArrowUpRight size={17} />
             </Link>
-
             <a
-              href="mailto:work.zikrullah@gmail.com"
-              className="inline-flex h-12 w-auto px-4  items-center justify-center gap-2 rounded-full border-2 border-[#FFAF00] px-7 text-sm font-semibold text-gray-900 dark:text-white transition hover:bg-[#FFAF00]/10"
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-gray-300 px-6 py-3.5 text-sm font-semibold text-gray-900 transition hover:border-[#FFAF00] dark:border-slate-700 dark:text-white"
             >
-              <span>Email Directly</span>
+              <MessageCircle size={17} className="text-emerald-500" />
+              Chat on WhatsApp
             </a>
           </div>
         </motion.div>
-      </section>
+      </div>
     </main>
   );
 }

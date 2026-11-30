@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Home, User, Briefcase, Code, Mail, Sun, Moon } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from './ThemeContextType';
 
 export default function Navbar() {
@@ -11,6 +12,8 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const { isDarkMode, toggleTheme } = useTheme();
+  const pathname = usePathname();
+  const router = useRouter();
 
   const navLinks = [
     { name: 'Home', href: '#home', icon: <Home className="w-4 h-4" /> },
@@ -24,6 +27,8 @@ export default function Navbar() {
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
+
+      if (pathname !== '/') return;
 
       // Active section detection
       const sections = navLinks.map(link => link.href.substring(1));
@@ -42,14 +47,24 @@ export default function Navbar() {
     window.addEventListener('scroll', handleScroll);
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [pathname]);
 
-  // Smooth scroll to section
+  // Navigate to route or scroll to section on home page
   const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setIsOpen(false);
+    setIsOpen(false);
+
+    if (!href.startsWith('#')) {
+      router.push(href);
+      return;
+    }
+
+    if (pathname === '/') {
+      const element = document.querySelector(href);
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else {
+      router.push(`/${href}`);
     }
   };
 
@@ -159,7 +174,7 @@ export default function Navbar() {
                   transition={{ delay: index * 0.1, duration: 0.3 }}
                   whileHover={{ y: -2 }}
                   className={`relative px-4 py-2 text-sm font-medium transition-all duration-300 rounded-lg ${
-                    activeSection === link.href.substring(1)
+                    pathname === '/' && activeSection === link.href.substring(1)
                       ? isDarkMode ? 'text-white' : 'text-gray-900'
                       : isDarkMode
                         ? 'text-gray-300 hover:bg-gray-800/50 hover:text-yellow-400 cursor-pointer'
@@ -169,7 +184,7 @@ export default function Navbar() {
                   {link.name}
                   
                   {/* Active indicator */}
-                  {activeSection === link.href.substring(1) && (
+                  {pathname === '/' && activeSection === link.href.substring(1) && (
                     <motion.div
                       layoutId="activeIndicator"
                       transition={{ type: "spring", stiffness: 380, damping: 30 }}  
@@ -304,19 +319,19 @@ export default function Navbar() {
                         transition={{ delay: index * 0.1, duration: 0.3 }}
                         whileTap={{ scale: 0.95 }}
                         className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-300 ${
-                          activeSection === link.href.substring(1)
+                          pathname === '/' && activeSection === link.href.substring(1)
                             ? isDarkMode ? 'bg-gradient-to-r text-white' : 'bg-gradient-to-r text-gray-900 bg-gray-100'
                             : isDarkMode
                               ? 'text-gray-300 hover:bg-gray-800/50 hover:text-yellow-400 cursor-pointer'
                               : 'text-gray-600 hover:bg-gray-100 hover:text-purple-600 cursor-pointer'
                         }`}
                       >
-                        <span className={activeSection === link.href.substring(1) ? 'text-gray-400' : 'text-gray-500'}>
+                        <span className={pathname === '/' && activeSection === link.href.substring(1) ? 'text-gray-400' : 'text-gray-500'}>
                           {link.icon}
                         </span>
                         <span className="font-medium">{link.name}</span>
                         
-                        {activeSection === link.href.substring(1) && (
+                        {pathname === '/' && activeSection === link.href.substring(1) && (
                           <motion.div
                             layoutId="mobileActive"
                           />

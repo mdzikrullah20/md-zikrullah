@@ -49,9 +49,16 @@ const Footer = () => {
                   Featured Projects
                 </Link>
               </li>
-              <li>
-               
-              </li>
+              <ul className="space-y-3">
+            <li>
+              <Link
+                href="/services"
+                className="hover:text-gray-900 dark:hover:text-white transition duration-150 ease-in-out"
+              >
+                Services Offered
+              </Link>
+            </li>
+          </ul>
               <li>
                 <a
                   href="/resume"
