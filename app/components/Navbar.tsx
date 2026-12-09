@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Home, User, Briefcase, Code, Mail, Sun, Moon } from 'lucide-react';
+import { Menu, X, Home, User, Briefcase, Code, Mail, Sun, Moon, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from './ThemeContextType';
@@ -66,6 +66,17 @@ export default function Navbar() {
     } else {
       router.push(`/${href}`);
     }
+  };
+
+  const openAdminLogin = () => {
+    setIsOpen(false);
+
+    if (pathname === '/story') {
+      window.dispatchEvent(new Event('story:admin-login'));
+      return;
+    }
+
+    router.push('/story?admin=1');
   };
 
   // Close mobile menu on resize
@@ -144,7 +155,9 @@ export default function Navbar() {
             ? isDarkMode
               ? 'bg-gray-900/95 backdrop-blur-xl shadow-lg shadow-purple-500/5'
               : 'bg-white/95 backdrop-blur-xl shadow-lg shadow-gray-300/40'
-            : 'bg-transparent'
+            : isDarkMode
+              ? 'bg-gray-900/95 backdrop-blur-xl'
+              : 'bg-white/95 backdrop-blur-xl shadow-lg shadow-gray-300/40'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -338,6 +351,26 @@ export default function Navbar() {
                         )}
                       </motion.button>
                     ))}
+                    {pathname === '/story' && (
+                      <motion.button
+                        type="button"
+                        onClick={openAdminLogin}
+                        initial={{ opacity: 0, x: 50 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: navLinks.length * 0.1, duration: 0.3 }}
+                        whileTap={{ scale: 0.95 }}
+                        className={`w-full flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-300 ${
+                          isDarkMode
+                            ? 'text-gray-300 hover:bg-gray-800/50 hover:text-yellow-400'
+                            : 'text-gray-600 hover:bg-gray-100 hover:text-purple-600'
+                        }`}
+                      >
+                        <span className="text-gray-500">
+                          <Lock className="w-4 h-4" />
+                        </span>
+                        <span className="font-medium">Admin</span>
+                      </motion.button>
+                    )}
                   </div>
 
                   <motion.button

@@ -10,8 +10,7 @@ type ThemeContextType = {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  // Default to dark; swap to a lazy initializer reading localStorage if you want it to persist.
-  const [isDarkMode, setIsDarkMode] = useState(true);
+  const [isDarkMode, setIsDarkMode] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   // Apply/remove the `dark` class on <html> so Tailwind's `dark:` variants react everywhere.

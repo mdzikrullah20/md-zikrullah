@@ -91,6 +91,11 @@ const Footer = () => {
                   Site Colophon
                 </Link>
               </li>
+              <li>
+                <Link href="/story" className="hover:text-gray-900 dark:hover:text-white transition duration-150 ease-in-out">
+                  My Journey
+                </Link>
+              </li>
             </ul>
           </div>
         </div>

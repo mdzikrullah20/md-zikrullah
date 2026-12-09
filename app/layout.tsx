@@ -1,6 +1,12 @@
 // app/layout.tsx
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Mulish } from "next/font/google";
+import {
+  Cormorant_Garamond,
+  Geist,
+  Geist_Mono,
+  Inter,
+  Mulish,
+} from "next/font/google";
 import "./globals.css";
 
 import { ThemeProvider } from "./components/ThemeContextType";
@@ -24,6 +30,19 @@ const mulish = Mulish({
   subsets: ["latin"],
 });
 
+const cormorant = Cormorant_Garamond({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  style: ["normal", "italic"],
+});
+
+const inter = Inter({
+  variable: "--font-sans",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+});
+
 export const metadata: Metadata = {
   title: "Md Zikrullah | Full-Stack Software Engineer",
   description:
@@ -41,8 +60,8 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/favicon.ico" },
-      { url: "/icon.svg", type: "image/svg+xml" },
       { url: "/icon.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
     ],
     apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
@@ -82,7 +101,7 @@ export default function RootLayout({
     // so the server-rendered <html> and the client's first render briefly differ. This is expected.
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${mulish.variable} bg-white dark:bg-[#020617] text-gray-900 dark:text-white antialiased relative transition-colors duration-300`}
+        className={`${geistSans.variable} ${geistMono.variable} ${mulish.variable} ${cormorant.variable} ${inter.variable} bg-white dark:bg-[#020617] text-gray-900 dark:text-white antialiased relative transition-colors duration-300`}
       >
         <ThemeProvider>
           {/* Background Splash Cursor Effect */}
