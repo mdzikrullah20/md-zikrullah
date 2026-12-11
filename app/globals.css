@@ -279,3 +279,17 @@
     @apply bg-background text-foreground;
   }
 }
+
+html:not(.dark) body {
+  background-color: #ffffff;
+}
+
+html:not(.dark) body > div > main > * {
+  background-color: #ffffff !important;
+  background-image: none !important;
+}
+
+html:not(.dark) body > div > nav,
+html:not(.dark) body > div > footer {
+  background-color: #ffffff !important;
+}
