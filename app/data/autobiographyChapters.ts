@@ -82,7 +82,7 @@ export const BOOK_PARTS: BookPartMeta[] = [
     id: 'part-2',
     roman: 'PART II',
     title: 'GROWING UP',
-    subtitle: 'Madarsa study in Bihar, a year in Punjab, returning to school in Class 6, and Class 10.',
+    subtitle: 'A year in Punjab, returning to school in Class 6, and completing Class 10.',
     epigraph: 'Growth rarely moves in a straight line; sometimes stepping back prepares you to step forward.',
   },
   {
@@ -119,12 +119,6 @@ export const PERSONAL_TIMELINE: TimelineMilestone[] = [
     dateLabel: 'Childhood',
     title: 'Early School Education',
     detail: 'First school days and foundational childhood memories.',
-    confirmed: true,
-  },
-  {
-    dateLabel: 'Madarsa (2 Years)',
-    title: 'Two Years of Madarsa Education in Bihar',
-    detail: 'Dedicated two-year period studying at a madarsa in Bihar.',
     confirmed: true,
   },
   {
@@ -260,7 +254,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
     quote: 'A small wooden desk and a blank notebook can hold your earliest ambitions.',
     reflection: 'Early schooling teaches patience—waiting your turn, listening, and trying again.',
     whatILearned: 'Every complex skill starts with simple, repeated fundamentals.',
-    nextChapterPrompt: 'Part II begins as my learning path takes a two-year turn in a madarsa in Bihar.',
+    nextChapterPrompt: 'Part II begins as my education continues in Punjab.',
     imageUrl: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=1200&q=80',
     imageCaption: 'Early books and pencils—the first formal steps of learning.',
     imageAlt: 'School supplies and notebooks on a desk',
@@ -268,28 +262,8 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
 
   // PART II — GROWING UP
   {
-    id: 'ch-5',
-    number: 5,
-    partId: 'part-2',
-    partLabel: 'PART II — GROWING UP',
-    title: 'My Madarsa Journey',
-    timeframe: 'Two Years in Bihar',
-    hook: 'For two years in Bihar, my education took shape inside a madarsa environment.',
-    paragraphs: [
-      'Spending two years in a madarsa in Bihar introduced a distinct rhythm of memorization, recitation, discipline, and moral reflection.',
-      '[PLACEHOLDER: Add specific lessons, daily schedule memories, or teachers from those two years.]',
-    ],
-    quote: 'Discipline of mind and character shapes how you carry knowledge later in life.',
-    reflection: 'Different learning spaces train different muscles—focus, memory, and humility.',
-    whatILearned: 'Consistency and quiet focus are powerful habits in any tradition of learning.',
-    nextChapterPrompt: 'After two years in Bihar, a new chapter opened a thousand miles away in Punjab.',
-    imageUrl: 'https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1200&q=80',
-    imageCaption: 'Quiet study halls and dedicated hours with books.',
-    imageAlt: 'Classic books arranged on wooden shelves in warm light',
-  },
-  {
     id: 'ch-6',
-    number: 6,
+    number: 5,
     partId: 'part-2',
     partLabel: 'PART II — GROWING UP',
     title: 'A New Chapter in Punjab',
@@ -309,7 +283,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-7',
-    number: 7,
+    number: 6,
     partId: 'part-2',
     partLabel: 'PART II — GROWING UP',
     title: 'Returning to School',
@@ -329,7 +303,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-8',
-    number: 8,
+    number: 7,
     partId: 'part-2',
     partLabel: 'PART II — GROWING UP',
     title: 'Starting Again in Class 6',
@@ -349,7 +323,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-9',
-    number: 9,
+    number: 8,
     partId: 'part-2',
     partLabel: 'PART II — GROWING UP',
     title: 'My 10th Standard — A Milestone',
@@ -371,7 +345,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   // PART III — DISCOVERING TECHNOLOGY
   {
     id: 'ch-10',
-    number: 10,
+    number: 9,
     partId: 'part-3',
     partLabel: 'PART III — DISCOVERING TECHNOLOGY',
     title: 'A New City — Hyderabad',
@@ -391,7 +365,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-11',
-    number: 11,
+    number: 10,
     partId: 'part-3',
     partLabel: 'PART III — DISCOVERING TECHNOLOGY',
     title: 'My Journey at MANUU',
@@ -411,7 +385,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-12',
-    number: 12,
+    number: 11,
     partId: 'part-3',
     partLabel: 'PART III — DISCOVERING TECHNOLOGY',
     title: 'Diploma in Electronics & Communication',
@@ -431,7 +405,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-13',
-    number: 13,
+    number: 12,
     partId: 'part-3',
     partLabel: 'PART III — DISCOVERING TECHNOLOGY',
     title: 'Discovering Computer Networking',
@@ -451,7 +425,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-14',
-    number: 14,
+    number: 13,
     partId: 'part-3',
     partLabel: 'PART III — DISCOVERING TECHNOLOGY',
     title: 'My First Technical Projects',
@@ -471,7 +445,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-15',
-    number: 15,
+    number: 14,
     partId: 'part-3',
     partLabel: 'PART III — DISCOVERING TECHNOLOGY',
     title: 'My First Job — IT Support Engineer',
@@ -493,7 +467,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   // PART IV — ENTERING THE TECH WORLD
   {
     id: 'ch-16',
-    number: 16,
+    number: 15,
     partId: 'part-4',
     partLabel: 'PART IV — ENTERING THE TECH WORLD',
     title: 'A New Beginning — B.Tech CSE',
@@ -513,7 +487,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-17',
-    number: 17,
+    number: 16,
     partId: 'part-4',
     partLabel: 'PART IV — ENTERING THE TECH WORLD',
     title: 'Three Years of Learning',
@@ -533,7 +507,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-18',
-    number: 18,
+    number: 17,
     partId: 'part-4',
     partLabel: 'PART IV — ENTERING THE TECH WORLD',
     title: 'My First Internship',
@@ -553,7 +527,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-19',
-    number: 19,
+    number: 18,
     partId: 'part-4',
     partLabel: 'PART IV — ENTERING THE TECH WORLD',
     title: 'Becoming a Software Developer',
@@ -573,7 +547,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-20',
-    number: 20,
+    number: 19,
     partId: 'part-4',
     partLabel: 'PART IV — ENTERING THE TECH WORLD',
     title: 'My Professional Journey',
@@ -595,7 +569,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   // PART V — BEYOND THE CODE
   {
     id: 'ch-21',
-    number: 21,
+    number: 20,
     partId: 'part-5',
     partLabel: 'PART V — BEYOND THE CODE',
     title: 'Challenges, Failures & Lessons',
@@ -615,7 +589,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-22',
-    number: 22,
+    number: 21,
     partId: 'part-5',
     partLabel: 'PART V — BEYOND THE CODE',
     title: 'My Dreams & Ambitions',
@@ -635,7 +609,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-23',
-    number: 23,
+    number: 22,
     partId: 'part-5',
     partLabel: 'PART V — BEYOND THE CODE',
     title: 'Entrepreneurship & Business Ideas',
@@ -655,7 +629,7 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-24',
-    number: 24,
+    number: 23,
     partId: 'part-5',
     partLabel: 'PART V — BEYOND THE CODE',
     title: 'The Person I Want to Become',
@@ -675,14 +649,14 @@ export const INITIAL_CHAPTERS: AutobiographyChapter[] = [
   },
   {
     id: 'ch-25',
-    number: 25,
+    number: 24,
     partId: 'part-5',
     partLabel: 'PART V — BEYOND THE CODE',
     title: 'The Story Continues...',
     timeframe: 'To Be Continued',
-    hook: 'Chapter 25 is not an ending—it is an open margin waiting for the next years of life.',
+    hook: 'Chapter 24 is not an ending—it is an open margin waiting for the next years of life.',
     paragraphs: [
-      'From Harsingpur in Darbhanga, Bihar, through madarsa and school years, Punjab, Class 10, MANUU in Hyderabad, Diploma ECE, networking, IT support, B.Tech CSE, and software development—every chapter has brought me here.',
+      'From Harsingpur in Darbhanga, Bihar, through school years, Punjab, Class 10, MANUU in Hyderabad, Diploma ECE, networking, IT support, B.Tech CSE, and software development—every chapter has brought me here.',
       'The pages ahead are still unwritten, and that is what makes the journey exciting.',
     ],
     quote: 'The best chapters are often the ones you are still learning how to write.',

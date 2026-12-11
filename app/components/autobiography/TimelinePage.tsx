@@ -16,9 +16,9 @@ export default function TimelinePage({
   return (
     <div className="space-y-4">
       <div className="border-b border-[#8c7a65]/30 pb-2.5">
-        <p className="font-sans text-[10px] uppercase tracking-[0.26em] text-[#8a6834]">
+        {/* <p className="font-sans text-[10px] uppercase tracking-[0.26em] text-[#8a6834]">
           Chronicle
-        </p>
+        </p> */}
         <h2
           style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}
           className="mt-1 text-2xl sm:text-3xl font-normal text-[#1c1917]"

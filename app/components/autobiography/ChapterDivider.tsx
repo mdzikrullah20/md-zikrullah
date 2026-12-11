@@ -1,4 +1,3 @@
-// app/components/autobiography/ChapterDivider.tsx
 'use client';
 
 import React from 'react';
@@ -10,7 +9,7 @@ interface ChapterDividerProps {
 
 export default function ChapterDivider({ part }: ChapterDividerProps) {
   return (
-    <div className="flex h-full flex-col justify-center border-y border-[#8c7a65]/30 py-8">
+    <div className="flex h-full flex-col justify-center py-8">
       <p className="font-sans text-xs font-medium uppercase tracking-[0.3em] text-[#8a6834]">
         {part.roman}
       </p>

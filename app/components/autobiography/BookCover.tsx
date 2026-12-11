@@ -88,7 +88,7 @@ export default function BookCover({ onOpen, isOpening, metadata }: BookCoverProp
             <div className="space-y-3">
               <h1
                 style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}
-                className="text-3xl sm:text-4xl font-normal tracking-[0.04em] leading-[1.08] text-[#fbf8f2]"
+                className="text-3xl sm:text-3xl font-normal tracking-[0.04em] leading-[1.08] text-[#fbf8f2]"
               >
                 {metadata.title}
               </h1>

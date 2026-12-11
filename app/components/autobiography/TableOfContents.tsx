@@ -9,6 +9,7 @@ interface TableOfContentsProps {
   parts: BookPartMeta[];
   chapterPageMap: Record<string, number>;
   onSelectChapter: (pageIndex: number) => void;
+  title?: string;
 }
 
 export default function TableOfContents({
@@ -16,18 +17,19 @@ export default function TableOfContents({
   parts,
   chapterPageMap,
   onSelectChapter,
+  title = 'Chapters & Parts',
 }: TableOfContentsProps) {
   return (
     <div className="space-y-5">
       <div className="border-b border-[#8c7a65]/30 pb-2.5">
-        <p className="font-sans text-[10px] uppercase tracking-[0.26em] text-[#8a6834]">
+        {/* <p className="font-sans text-[10px] uppercase tracking-[0.26em] text-[#8a6834]">
           Contents
-        </p>
+        </p> */}
         <h2
           style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}
           className="mt-1 text-2xl sm:text-3xl font-normal text-[#1c1917]"
         >
-          Chapters &amp; Parts
+          {title}
         </h2>
       </div>
 

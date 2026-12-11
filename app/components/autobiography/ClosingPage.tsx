@@ -13,9 +13,9 @@ export default function ClosingPage({ onCloseBook, metadata }: ClosingPageProps)
   return (
     <div className="flex h-full flex-col justify-between py-2">
       <div className="space-y-4">
-        <p className="font-sans text-[10px] uppercase tracking-[0.26em] text-[#8a6834]">
+        {/* <p className="font-sans text-[10px] uppercase tracking-[0.26em] text-[#8a6834]">
           Final Page
-        </p>
+        </p> */}
         <h2
           style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}
           className="text-3xl sm:text-4xl font-normal leading-tight text-[#1c1917]"

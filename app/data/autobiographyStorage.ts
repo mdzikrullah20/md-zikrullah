@@ -16,7 +16,8 @@ export interface AutobiographyBookContent {
   chapters: AutobiographyChapter[];
 }
 
-export const BOOK_STORAGE_KEY = 'zikrullah_autobiography_book_v2';
+export const BOOK_STORAGE_KEY = 'zikrullah_autobiography_book_v3';
+const PREVIOUS_BOOK_STORAGE_KEY = 'zikrullah_autobiography_book_v2';
 const LEGACY_CHAPTERS_KEY = 'zikrullah_autobiography_chapters_v1';
 
 export function createDefaultBookContent(): AutobiographyBookContent {
@@ -143,6 +144,60 @@ export function parseBookContent(value: unknown): AutobiographyBookContent {
   };
 }
 
+function removeMadarsaJourney(
+  content: AutobiographyBookContent,
+): AutobiographyBookContent {
+  const oldPartSubtitle =
+    'Madarsa study in Bihar, a year in Punjab, returning to school in Class 6, and Class 10.';
+  const oldSchoolPrompt =
+    'Part II begins as my learning path takes a two-year turn in a madarsa in Bihar.';
+  const oldClosingSummary =
+    'From Harsingpur in Darbhanga, Bihar, through madarsa and school years, Punjab, Class 10, MANUU in Hyderabad, Diploma ECE, networking, IT support, B.Tech CSE, and software development—every chapter has brought me here.';
+
+  return {
+    ...content,
+    parts: content.parts.map((part) =>
+      part.id === 'part-2' && part.subtitle === oldPartSubtitle
+        ? {
+            ...part,
+            subtitle:
+              'A year in Punjab, returning to school in Class 6, and completing Class 10.',
+          }
+        : part,
+    ),
+    timeline: content.timeline.filter(
+      (milestone) =>
+        milestone.dateLabel !== 'Madarsa (2 Years)' &&
+        milestone.title !== 'Two Years of Madarsa Education in Bihar',
+    ),
+    chapters: content.chapters
+      .filter(
+        (chapter) =>
+          chapter.id !== 'ch-5' && chapter.title !== 'My Madarsa Journey',
+      )
+      .map((chapter) => ({
+        ...chapter,
+        number: chapter.number > 5 ? chapter.number - 1 : chapter.number,
+        nextChapterPrompt:
+          chapter.id === 'ch-4' &&
+          chapter.nextChapterPrompt === oldSchoolPrompt
+            ? 'Part II begins as my education continues in Punjab.'
+            : chapter.nextChapterPrompt,
+        hook:
+          chapter.id === 'ch-25' &&
+          chapter.hook ===
+            'Chapter 25 is not an ending—it is an open margin waiting for the next years of life.'
+            ? 'Chapter 24 is not an ending—it is an open margin waiting for the next years of life.'
+            : chapter.hook,
+        paragraphs: chapter.paragraphs.map((paragraph) =>
+          paragraph === oldClosingSummary
+            ? 'From Harsingpur in Darbhanga, Bihar, through school years, Punjab, Class 10, MANUU in Hyderabad, Diploma ECE, networking, IT support, B.Tech CSE, and software development—every chapter has brought me here.'
+            : paragraph,
+        ),
+      })),
+  };
+}
+
 export function loadBookContent(): AutobiographyBookContent {
   const defaults = createDefaultBookContent();
   const saved = localStorage.getItem(BOOK_STORAGE_KEY);
@@ -151,13 +206,26 @@ export function loadBookContent(): AutobiographyBookContent {
     return parseBookContent(JSON.parse(saved));
   }
 
+  const previousBook = localStorage.getItem(PREVIOUS_BOOK_STORAGE_KEY);
+  if (previousBook) {
+    const migrated = removeMadarsaJourney(
+      parseBookContent(JSON.parse(previousBook)),
+    );
+    saveBookContent(migrated);
+    return migrated;
+  }
+
   const legacyChapters = localStorage.getItem(LEGACY_CHAPTERS_KEY);
   if (legacyChapters) {
     const parsed: unknown = JSON.parse(legacyChapters);
     if (!Array.isArray(parsed) || !parsed.every(isChapter)) {
       throw new Error('Saved chapter data is invalid.');
     }
-    return parseBookContent({ ...defaults, chapters: parsed });
+    const migrated = removeMadarsaJourney(
+      parseBookContent({ ...defaults, chapters: parsed }),
+    );
+    saveBookContent(migrated);
+    return migrated;
   }
 
   return defaults;

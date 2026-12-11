@@ -177,7 +177,7 @@ export default function BookShell() {
       | { kind: 'opening' }
       | { kind: 'copyright' }
       | { kind: 'dedication' }
-      | { kind: 'toc'; partId: string }
+      | { kind: 'toc'; chapterIds: string[]; pageIndex: number }
       | { kind: 'timeline'; start: number; end: number; pageIndex: number }
       | { kind: 'divider'; partId: string }
       | { kind: 'chapter'; chapter: AutobiographyChapter }
@@ -191,11 +191,19 @@ export default function BookShell() {
       { kind: 'dedication' },
     ];
 
-    for (const part of parts) {
-      list.push({ kind: 'toc', partId: part.id });
-    }
-    if (parts.length === 0) {
-      list.push({ kind: 'toc', partId: '' });
+    const contentsPageSize = 10;
+    if (chapters.length === 0) {
+      list.push({ kind: 'toc', chapterIds: [], pageIndex: 0 });
+    } else {
+      for (let start = 0; start < chapters.length; start += contentsPageSize) {
+        list.push({
+          kind: 'toc',
+          chapterIds: chapters
+            .slice(start, start + contentsPageSize)
+            .map((chapter) => chapter.id),
+          pageIndex: Math.floor(start / contentsPageSize),
+        });
+      }
     }
 
     const timelinePageSize = 4;
@@ -231,7 +239,7 @@ export default function BookShell() {
     list.push({ kind: 'closing' });
 
     return { pages: list, chapterPageMap: pageMap };
-  }, [chapters, parts, timeline]);
+  }, [chapters, timeline]);
 
   if (!isOpen) {
     return (
@@ -382,7 +390,7 @@ export default function BookShell() {
                       </p>
                       <h1
                         style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}
-                        className="text-3xl sm:text-5xl font-normal leading-tight text-[#1c1917]"
+                        className="text-3xl sm:text-3xl font-normal leading-tight text-[#1c1917]"
                       >
                         {metadata.title}
                       </h1>
@@ -463,24 +471,36 @@ export default function BookShell() {
               }
 
               if (p.kind === 'toc') {
-                const part = parts.find((bookPart) => bookPart.id === p.partId);
+                const contentsChapters = chapters.filter((chapter) =>
+                  p.chapterIds.includes(chapter.id),
+                );
+                const partIds = new Set(
+                  contentsChapters.map((chapter) => chapter.partId),
+                );
+                const contentsParts = parts.filter((part) =>
+                  partIds.has(part.id),
+                );
                 return (
                   <BookPage
                     key={`p-${idx}`}
                     pageNumber={pageNum}
                     totalPages={pages.length}
-                    runningHeader={part?.roman || 'CONTENTS'}
+                    runningHeader={
+                      contentsParts.map((part) => part.roman).join(' / ') ||
+                      'CONTENTS'
+                    }
                     isLeft={isLeft}
                   >
                     <TableOfContents
-                      chapters={
-                        part
-                          ? chapters.filter((chapter) => chapter.partId === part.id)
-                          : []
-                      }
-                      parts={part ? [part] : []}
+                      chapters={contentsChapters}
+                      parts={contentsParts}
                       chapterPageMap={chapterPageMap}
                       onSelectChapter={jumpToPage}
+                      title={
+                        p.pageIndex > 0
+                          ? 'Chapters & Parts — Continued'
+                          : undefined
+                      }
                     />
                   </BookPage>
                 );
@@ -537,6 +557,27 @@ export default function BookShell() {
               }
 
               if (p.kind === 'photo') {
+                const partChapters = chapters.filter(
+                  (chapter) => chapter.partId === p.chapter.partId,
+                );
+                const chapterIndex = partChapters.findIndex(
+                  (chapter) => chapter.id === p.chapter.id,
+                );
+                const relatedChapters = [
+                  ...partChapters.slice(chapterIndex),
+                  ...partChapters.slice(0, chapterIndex),
+                ];
+                const otherChapters = chapters.filter(
+                  (chapter) => chapter.partId !== p.chapter.partId,
+                );
+                const galleryImages = [...relatedChapters, ...otherChapters]
+                  .filter((chapter) => chapter.imageUrl.trim())
+                  .slice(0, 4)
+                  .map((chapter) => ({
+                    src: chapter.imageUrl,
+                    alt: chapter.imageAlt,
+                  }));
+
                 return (
                   <BookPage
                     key={`p-${idx}`}
@@ -546,10 +587,10 @@ export default function BookShell() {
                     isLeft={isLeft}
                   >
                     <PhotoPage
-                      src={p.chapter.imageUrl}
-                      alt={p.chapter.imageAlt}
+                      images={galleryImages}
                       caption={p.chapter.imageCaption}
-                      label={`${p.chapter.partLabel} • ${p.chapter.timeframe}`}
+                      timeframe={p.chapter.timeframe}
+                      context={p.chapter.hook}
                     />
                   </BookPage>
                 );
