@@ -6,6 +6,7 @@ import { Menu, X, Home, User, Briefcase, Code, Mail, Sun, Moon, Lock } from 'luc
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from './ThemeContextType';
+import { MobileFooterMenu } from './Footer';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -70,13 +71,7 @@ export default function Navbar() {
 
   const openAdminLogin = () => {
     setIsOpen(false);
-
-    if (pathname === '/story') {
-      window.dispatchEvent(new Event('story:admin-login'));
-      return;
-    }
-
-    router.push('/story?admin=1');
+    router.push('/story/admin');
   };
 
   // Close mobile menu on resize
@@ -223,7 +218,7 @@ export default function Navbar() {
                 onClick={() => scrollToSection('#contact')}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className={`relative px-6 py-2.5 cursor-pointer border-1 text-sm font-semibold rounded-full overflow-hidden group hover:bg-yellow-600 hover:border-none ${
+                className={`relative px-6 py-2.5 cursor-pointer border-2 border-orange-500 text-sm font-semibold rounded-full overflow-hidden group hover:bg-yellow-600 hover:border-none ${
                   isDarkMode ? 'text-white' : 'text-gray-900 border-gray-300'
                 }`}
               >
@@ -387,10 +382,8 @@ export default function Navbar() {
                   </motion.button>
                 </div>
 
-                <div className={`p-6 border-t ${isDarkMode ? 'border-gray-800/50' : 'border-gray-200'}`}>
-                  <p className={`text-sm text-center ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>
-                    © 2025 Esha. All rights reserved.
-                  </p>
+                <div className="px-6 pb-6">
+                  <MobileFooterMenu onNavigate={() => setIsOpen(false)} />
                 </div>
               </div>
             </motion.div>
