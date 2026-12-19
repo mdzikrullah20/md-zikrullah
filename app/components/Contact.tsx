@@ -1,6 +1,8 @@
-import React, { useState, ChangeEvent, FormEvent } from "react";
+import React, { useEffect, useRef, useState, ChangeEvent, FormEvent } from "react";
 import { motion } from "framer-motion";
-import { Send } from "lucide-react";
+import { CircleAlert, CircleCheck, Send } from "lucide-react";
+import EmailFallback from "./EmailFallback";
+import SpamTrap from "./SpamTrap";
 
 interface FormData {
   name: string;
@@ -9,7 +11,7 @@ interface FormData {
   message: string;
 }
 
-type SubmitStatus = "" | "success" | "error";
+type SubmitStatus = "" | "success" | "error" | "invalid";
 
 export default function Contact() {
   const [formData, setFormData] = useState<FormData>({
@@ -21,50 +23,55 @@ export default function Contact() {
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus>("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const sent = submitStatus === "success";
+
+  useEffect(() => {
+    if (submitStatus) dialog.current?.showModal();
+  }, [submitStatus]);
 
   // Handle text/textarea changes
   const handleChange = (
     event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ): void => {
     const { name, value } = event.target;
+    setSubmitStatus("");
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   // Handle number input changes
   const handleNumberChange = (e: ChangeEvent<HTMLInputElement>): void => {
     const value = e.target.value.replace(/[^0-9]/g, "");
+    setSubmitStatus("");
     setFormData((prev) => ({ ...prev, number: value }));
   };
 
-  // Form submission
-  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    if (!formData.name || !formData.email || !formData.message) {
-      alert("Please fill in all fields");
-      return;
-    }
-
+    if (isSubmitting) return;
     setIsSubmitting(true);
+    setSubmitStatus("");
 
-    const whatsappMessage = `*Hello, I am interested in your services.*\n\n*Name:* ${formData.name}\n*Email:* ${formData.email}\n\n*Message:*\n${formData.message}`;
-    const encodedMessage = encodeURIComponent(whatsappMessage);
-    const whatsappNumber = "918084872966";
-    const whatsappURL = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
-
-    // Simulate sending delay
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const { number, ...fields } = formData;
+      const website_url = new FormData(event.currentTarget).get("website_url");
+      const response = await fetch("/api/getquote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...fields, phone: number, kind: "contact", website_url }),
+      });
+      if (response.status === 400) {
+        setSubmitStatus("invalid");
+        return;
+      }
+      if (!response.ok || !(await response.json()).success) throw new Error();
       setSubmitStatus("success");
-
-      // Open WhatsApp
-      window.open(whatsappURL, "_blank");
-
-      // Clear form
       setFormData({ name: "", email: "", number: "", message: "" });
-
-      setTimeout(() => setSubmitStatus(""), 3000);
-    }, 1000);
+    } catch {
+      setSubmitStatus("error");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -117,6 +124,7 @@ export default function Contact() {
             className="w-full sm:w-[90%] md:w-[80%] lg:w-[60%]"
           >
             <form onSubmit={handleSubmit} className="relative group">
+              <SpamTrap />
               <div className="absolute -inset-0.5 to-blue-500 rounded-3xl blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
               <div className="relative bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl rounded-3xl p-6 sm:p-8 border border-gray-200 dark:border-gray-700/50 shadow-lg dark:shadow-none">
                 <div className="space-y-6">
@@ -196,7 +204,7 @@ export default function Contact() {
                     disabled={isSubmitting}
                     whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
                     whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
-                    className="w-full px-8 py-4 bg-[#FFAF00] text-black rounded-xl font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#ffbf33]"
+                    className="w-full cursor-pointer px-8 py-4 bg-[#FFAF00] text-black rounded-xl font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#ffbf33]"
                   >
                     {isSubmitting ? (
                       <>
@@ -205,7 +213,7 @@ export default function Contact() {
                           transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                           className="w-5 h-5 border-t-transparent rounded-full border-2 border-black"
                         />
-                        Opening WhatsApp...
+                        Sending...
                       </>
                     ) : (
                       <>
@@ -215,19 +223,46 @@ export default function Contact() {
                     )}
                   </motion.button>
 
-                  {/* Success Message */}
-                  {submitStatus === "success" && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="p-4 bg-green-100 dark:bg-green-500/10 border border-green-300 dark:border-green-500/30 rounded-xl text-green-700 dark:text-green-400 text-center"
-                    >
-                      ✓ Opening WhatsApp! Please send the pre-filled message.
-                    </motion.div>
-                  )}
                 </div>
               </div>
             </form>
+            <dialog
+              ref={dialog}
+              aria-labelledby="contact-result-title"
+              onClose={() => setSubmitStatus("")}
+              className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl bg-white p-0 text-center text-slate-900 shadow-2xl backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm dark:bg-slate-900 dark:text-white"
+            >
+              {submitStatus && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.94 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="space-y-4 break-words p-7"
+                >
+                  {sent ? (
+                    <CircleCheck aria-hidden className="mx-auto size-16 rounded-full bg-emerald-100 p-3 text-emerald-700" />
+                  ) : (
+                    <CircleAlert aria-hidden className="mx-auto size-16 rounded-full bg-amber-100 p-3 text-amber-700" />
+                  )}
+                  <h3 id="contact-result-title" className="text-2xl font-bold">
+                    {sent ? "Message sent!" : submitStatus === "invalid" ? "Check your details" : "Unable to send"}
+                  </h3>
+                  {submitStatus === "error" ? (
+                    <EmailFallback fields={{ ...formData }} />
+                  ) : (
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
+                      {sent ? "Thanks for reaching out. I’ll get back to you soon." : "Please complete all required fields and check your email address."}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => dialog.current?.close()}
+                    className="w-full cursor-pointer rounded-xl bg-[#FFAF00] py-3 font-semibold text-black hover:bg-[#ffbf33]"
+                  >
+                    {sent ? "Done" : "Back to form"}
+                  </button>
+                </motion.div>
+              )}
+            </dialog>
           </motion.div>
         </div>
       </div>

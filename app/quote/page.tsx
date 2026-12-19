@@ -2,72 +2,50 @@
 "use client";
 
 import { useState } from "react";
+import EmailFallback from "../components/EmailFallback";
+import SpamTrap from "../components/SpamTrap";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
   CheckCircle2,
-  MessageCircle,
+  Mail,
   MapPin,
   Phone,
 } from "lucide-react";
 
-const WHATSAPP_NUMBER = "918084872966";
-
-interface QuotePayload {
-  name?: string;
-  email?: string;
-  phone?: string;
-  company?: string;
-  projectType?: string;
-  budget?: string;
-  timeline?: string;
-  message?: string;
-}
-
-function buildWhatsAppUrl(data: QuotePayload) {
-  const lines = [
-    "Hi Zikrullah, I would like to discuss a project:",
-    data.name ? `Name: ${data.name}` : "",
-    data.email ? `Email: ${data.email}` : "",
-    data.phone ? `Phone: ${data.phone}` : "",
-    data.company ? `Company: ${data.company}` : "",
-    data.projectType ? `Project Type: ${data.projectType}` : "",
-    data.budget ? `Budget: ${data.budget}` : "",
-    data.timeline ? `Timeline: ${data.timeline}` : "",
-    data.message ? `Details: ${data.message}` : "",
-  ].filter(Boolean);
-
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    lines.join("\n")
-  )}`;
-}
-
 export default function GetQuote() {
   const [submitted, setSubmitted] = useState(false);
-  const [lastQuote, setLastQuote] = useState<QuotePayload | null>(null);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [draft, setDraft] = useState<Record<string, string> | null>(null);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-    const payload = Object.fromEntries(
-      formData.entries()
-    ) as QuotePayload;
-
-    const whatsappUrl = buildWhatsAppUrl(payload);
-
-    // Open WhatsApp directly from the form submit interaction
-    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-
-    setLastQuote(payload);
-    setSubmitted(true);
-    form.reset();
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (sending) return;
+    const form = event.currentTarget;
+    setSending(true);
+    setError("");
+    setDraft(null);
+    const fields = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    try {
+      const response = await fetch("/api/getquote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(fields),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        if (response.status === 400) setError(result.message);
+        else setDraft(fields);
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setDraft(fields);
+    } finally {
+      setSending(false);
+    }
   };
-
-  const quickWhatsAppHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    "Hi Zikrullah, I would like to discuss a project."
-  )}`;
 
   return (
     <section
@@ -111,23 +89,21 @@ export default function GetQuote() {
 
           {/* Contact Info */}
           <div className="mt-10 space-y-5">
-            {/* WhatsApp */}
+            {/* Email */}
             <a
-              href={quickWhatsAppHref}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="mailto:work.zikrullah@gmail.com"
               className="group flex items-center gap-4"
             >
               <div className="flex h-11 w-11 items-center justify-center rounded-full border border-gray-200 bg-white text-amber-600 transition-all group-hover:border-[#FFAF00] group-hover:bg-[#FFAF00] group-hover:text-black dark:border-slate-800 dark:bg-[#0B1120] dark:text-[#FFAF00]">
-                <MessageCircle size={18} />
+                <Mail size={18} />
               </div>
 
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                  WhatsApp
+                  Email
                 </p>
                 <p className="mt-1 text-sm font-medium text-gray-900 transition-colors group-hover:text-amber-600 dark:text-white dark:group-hover:text-[#FFAF00]">
-                  +91 80848 72966
+                  work.zikrullah@gmail.com
                 </p>
               </div>
             </a>
@@ -191,8 +167,7 @@ export default function GetQuote() {
             </h3>
 
             <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">
-              Fill out the form and send your project details directly
-              through WhatsApp.
+              Send me your project details and I&apos;ll reply by email.
             </p>
           </div>
 
@@ -207,34 +182,18 @@ export default function GetQuote() {
               </div>
 
               <h3 className="mt-6 text-2xl font-bold text-gray-900 dark:text-white">
-                Ready to Send!
+                Request sent!
               </h3>
 
               <p className="mt-3 max-w-md text-sm leading-6 text-gray-600 dark:text-gray-400">
-                WhatsApp has been opened with your project details.
-                Please press Send in WhatsApp to complete your request.
+                Thank you for sharing your project details.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-                <a
-                  href={
-                    lastQuote
-                      ? buildWhatsAppUrl(lastQuote)
-                      : quickWhatsAppHref
-                  }
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-500/20 transition hover:bg-emerald-600"
-                >
-                  <MessageCircle size={17} />
-                  Send via WhatsApp
-                </a>
-
                 <button
                   type="button"
                   onClick={() => {
                     setSubmitted(false);
-                    setLastQuote(null);
                   }}
                   className="cursor-pointer rounded-full border-2 border-[#FFAF00] px-6 py-3 text-sm font-semibold text-gray-900 transition hover:bg-[#FFAF00] hover:text-black dark:text-white"
                 >
@@ -243,7 +202,8 @@ export default function GetQuote() {
               </div>
             </motion.div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} onChange={() => setDraft(null)} className="space-y-6">
+              <SpamTrap />
               {/* Name + Email */}
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
@@ -261,9 +221,10 @@ export default function GetQuote() {
 
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-gray-800 dark:text-slate-200">
-                    Email Address
+                    Email Address *
                   </label>
                   <input
+                    required
                     type="email"
                     name="email"
                     placeholder="you@example.com"
@@ -384,19 +345,22 @@ export default function GetQuote() {
               {/* Submit */}
               <button
                 type="submit"
+                disabled={sending}
                 className="group flex w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-[#FFAF00] px-6 py-4 text-sm font-semibold text-black shadow-md shadow-amber-500/20 transition-all duration-300 hover:bg-amber-400"
               >
-                Send via WhatsApp
+                {sending ? "Sending..." : "Send request"}
                 <ArrowUpRight
                   size={18}
                   className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
                 />
               </button>
 
-              <p className="text-center text-xs text-gray-500 dark:text-gray-400">
-                Your project details will open in WhatsApp. You must
-                press Send in WhatsApp to submit your request.
-              </p>
+              {draft && <EmailFallback fields={draft} />}
+              {error && (
+                <p role="alert" className="text-center text-sm text-red-600 dark:text-red-400">
+                  {error}
+                </p>
+              )}
             </form>
           )}
         </motion.div>

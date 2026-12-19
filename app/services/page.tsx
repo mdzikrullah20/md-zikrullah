@@ -9,12 +9,10 @@ import {
   Database,
   Gauge,
   Layout,
-  MessageCircle,
+  Mail,
   Palette,
   ShoppingBag,
 } from 'lucide-react';
-
-const WHATSAPP_NUMBER = '918084872966';
 
 interface ServiceCard {
   number: string;
@@ -56,7 +54,7 @@ const SERVICES: ServiceCard[] = [
     number: '03',
     title: 'E-commerce Development',
     description:
-      'Developing online stores with structured product listings, category filters, product detail views, shopping carts, WhatsApp ordering, and admin management.',
+      'Developing online stores with structured product listings, category filters, product detail views, shopping carts, online ordering, and admin management.',
     problemSolved:
       'Makes browsing, filtering, and ordering products straightforward for customers while simplifying store updates.',
     tools: ['Next.js', 'React', 'Node.js / PHP', 'MySQL', 'MongoDB'],
@@ -103,10 +101,6 @@ const SERVICES: ServiceCard[] = [
 ];
 
 export default function ServicesPage() {
-  const whatsappHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    'Hi Zikrullah, I would like to discuss a website/web app project.'
-  )}`;
-
   return (
     <main className="relative min-h-screen overflow-hidden bg-slate-50 px-6 py-24 text-gray-900 transition-colors duration-300 dark:bg-[#020617] dark:text-white sm:px-10 lg:px-16">
       {/* Ambient Background Glows */}
@@ -244,7 +238,7 @@ export default function ServicesPage() {
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-6 text-gray-600 dark:text-gray-400 sm:text-base">
               Share your requirements to get a clear timeline and quote, or
-              message directly on WhatsApp.
+              email me directly.
             </p>
           </div>
 
@@ -257,13 +251,11 @@ export default function ServicesPage() {
               <ArrowUpRight size={17} />
             </Link>
             <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="mailto:work.zikrullah@gmail.com"
               className="inline-flex items-center gap-2 rounded-full border border-gray-300 px-6 py-3.5 text-sm font-semibold text-gray-900 transition hover:border-[#FFAF00] dark:border-slate-700 dark:text-white"
             >
-              <MessageCircle size={17} className="text-emerald-500" />
-              Chat on WhatsApp
+              <Mail size={17} className="text-emerald-500" />
+              Email me
             </a>
           </div>
         </motion.div>

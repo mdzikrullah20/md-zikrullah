@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import SpamTrap from './SpamTrap';
 import { motion } from 'framer-motion';
 import {
   ArrowUpRight,
@@ -37,10 +38,11 @@ export default function GetQuote() {
       budget: formData.get('budget'),
       timeline: formData.get('timeline'),
       message: formData.get('message'),
+      website_url: formData.get('website_url'),
     };
 
     try {
-      const response = await fetch('/api/get-quote', {
+      const response = await fetch('/api/getquote', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -303,6 +305,7 @@ export default function GetQuote() {
               className="space-y-6"
             >
 
+              <SpamTrap />
               {/* Name + Email */}
               <div className="grid gap-5 sm:grid-cols-2">
 

@@ -8,6 +8,7 @@ import About from "./components/about";
 import Skills from "./components/Skills";
 import Projects from "./components/Projects";
 import Contact from "./components/Contact";
+import TeamSection from "./components/TeamSection";
 // import BackToTop from "./components/BackToTop";
 
 export default function Home() {
@@ -209,6 +210,8 @@ export default function Home() {
 
         {/* Projects */}
         <Projects />
+
+        <TeamSection/>
 
         {/* Contact */}
         <Contact />

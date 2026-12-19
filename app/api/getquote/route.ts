@@ -3,25 +3,36 @@ import nodemailer from 'nodemailer';
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    // Bots often fill every input. Discard these submissions before contacting Gmail.
+    if (body?.website_url !== undefined && body.website_url !== '') {
+      return NextResponse.json({ success: true, message: 'Message sent successfully.' });
+    }
+    const contact = body?.kind === 'contact';
 
     const {
       name,
       email,
       phone,
       company,
-      projectType,
+      projectType = contact ? 'General inquiry' : '',
       budget,
       timeline,
       message,
-    } = body;
+    } = body ?? {};
 
     // Validate required fields
-    if (!name || !email || !projectType || !message) {
+    if (
+      ![name, email, projectType, message].every(
+        value => typeof value === 'string' && value.trim()
+      ) ||
+      !/^[^\s@<>,;:?#"]+@[^\s@<>,;:?#"]+\.[^\s@<>,;:?#"]+$/.test(email) ||
+      /[\r\n]/.test(name)
+    ) {
       return NextResponse.json(
         {
           success: false,
-          message: 'Please fill all required fields.',
+          message: 'Please complete all required fields and enter a valid email address.',
         },
         {
           status: 400,
@@ -35,21 +46,27 @@ export async function POST(request: Request) {
 
       auth: {
         user: process.env.GMAIL_USER,
-        pass: process.env.GMAIL_APP_PASSWORD,
+        pass: (process.env.GMAIL_APP_PASSWORD || process.env.GMAIL_PASS)?.replace(/\s/g, ''),
       },
     });
 
     // Send email
     await transporter.sendMail({
-      from: `"Portfolio Get Quote" <${process.env.GMAIL_USER}>`,
+      from: `"Portfolio Contact" <${process.env.GMAIL_USER}>`,
 
       to: 'work.zikrullah@gmail.com',
 
       replyTo: email,
 
-      subject: `New Project Quote Request - ${name}`,
+      subject: contact ? `New contact message - ${name}` : `New Project Quote Request - ${name}`,
 
-      html: `
+      html: contact ? `
+        <h1>New contact message</h1>
+        <p>Name: ${escapeHtml(name)}</p>
+        <p>Email: ${escapeHtml(email)}</p>
+        <p>Phone: ${escapeHtml(phone)}</p>
+        <div style="white-space:pre-wrap">${escapeHtml(message)}</div>
+      ` : `
         <!DOCTYPE html>
 
         <html>
@@ -363,12 +380,14 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: 'Quote request sent successfully.',
+      message: 'Message sent successfully.',
     });
 
   } catch (error) {
 
-    console.error('GET QUOTE EMAIL ERROR:', error);
+    const code = error instanceof Error && 'code' in error ? error.code : 'UNKNOWN';
+    console.error('Portfolio email failed', code,
+      code === 'EAUTH' ? 'Check GMAIL_USER and the Google App Password.' : '');
 
     return NextResponse.json(
       {
