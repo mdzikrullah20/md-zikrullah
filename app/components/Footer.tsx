@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PortfolioLink from "./PortfolioLink";
 import { Github, Linkedin, Twitter, Mail, FileText, ArrowUpRight } from "lucide-react";
 
 const socialLinks = [
@@ -34,36 +35,42 @@ const socialLinks = [
   },
 ];
 
-const portfolioLinks = [
-  { label: "Featured Projects", href: "/projects" },
-  { label: "Services Offered", href: "/services" },
-  { label: "Download Resume", href: "/resume", external: true },
+const exploreLinks = [
+  { label: "Services", href: "/services" },
+  { label: "Journey", href: "/story" },
 ];
 
-const exploreLinks = [
-  { label: "Technical Blog", href: "/blog" },
-  { label: "Get in Touch", href: "/quote" },
-  { label: "My Journey", href: "/story" },
-  { label: "Site Colophon", href: "/colophon" },
+const connectLinks = [
+  { label: "Team", href: "/#team" },
+  { label: "Résumé", href: "/resume", external: true },
+  { label: "Get a quote", href: "/quote" },
 ];
+
+function Copyright() {
+  return (
+    <p className="text-center text-xs leading-5 text-gray-500 dark:text-gray-400">
+      &copy; {new Date().getFullYear()} Md Zikrullah. All rights reserved.
+    </p>
+  );
+}
 
 const Footer = () => {
   return (
-    <footer className="hidden border-t border-gray-200 bg-gray-50 text-gray-600 transition-colors duration-300 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-400 md:block">
-      <div className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12">
-          
+    <footer className="border-t border-gray-200 bg-gray-50 text-gray-600 transition-colors duration-300 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-400">
+      <div className="mx-auto max-w-7xl px-4 py-5 md:px-6 md:pt-12 md:pb-6 lg:px-8">
+        <div className="hidden gap-8 md:grid md:grid-cols-12 lg:gap-12">
+
           {/* Column 1: Personal Branding & Status */}
-          <div className="lg:col-span-6 space-y-5">
+          <div className="md:col-span-6 space-y-4">
             <div>
               <Link href="/" className="inline-block">
                 <h3 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
                   Md Zikrullah
-                  <span className="text-blue-600 dark:text-blue-400">.</span>
+                  <span className="text-amber-500 dark:text-[#FFAF00]">.</span>
                 </h3>
               </Link>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-                Full-stack developer passionate about crafting interactive, accessible, and scalable web applications using modern technologies.
+                I build accessible web applications with React, Next.js and Node.js.
               </p>
             </div>
 
@@ -77,10 +84,10 @@ const Footer = () => {
             </div>
 
             {/* Social Icon Buttons */}
-            <div className="pt-2 flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-2.5">
               {socialLinks.map((link) => {
                 const className =
-                  "p-2.5 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400 hover:border-blue-500/50 hover:text-blue-600 dark:hover:text-blue-400 hover:-translate-y-0.5 transition-all duration-200 shadow-xs";
+                  "p-2.5 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400 hover:border-amber-500/60 hover:text-amber-700 dark:hover:text-[#FFAF00] hover:-translate-y-0.5 transition-all duration-200 shadow-xs";
 
                 return link.href.startsWith("/") ? (
                   <Link key={link.label} href={link.href} aria-label={link.label} className={className}>
@@ -102,34 +109,10 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Column 2: Portfolio Navigation */}
-          <div className="lg:col-span-3">
+          {/* Column 2: Explore */}
+          <div className="md:col-span-3">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-900 dark:text-white mb-5">
-              Portfolio
-            </h4>
-            <ul className="space-y-3.5 text-sm">
-              {portfolioLinks.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    target={item.external ? "_blank" : undefined}
-                    rel={item.external ? "noopener noreferrer" : undefined}
-                    className="group inline-flex items-center gap-1 hover:text-gray-900 dark:hover:text-white transition-colors duration-150"
-                  >
-                    <span>{item.label}</span>
-                    {item.external && (
-                      <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                    )}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 3: Explore More */}
-          <div className="lg:col-span-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-900 dark:text-white mb-5">
-              Explore More
+              Explore
             </h4>
             <ul className="space-y-3.5 text-sm">
               {exploreLinks.map((item) => (
@@ -145,18 +128,34 @@ const Footer = () => {
             </ul>
           </div>
 
+          {/* Column 3: Work & Connect */}
+          <div className="md:col-span-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-900 dark:text-white mb-5">
+              Work &amp; Connect
+            </h4>
+            <ul className="space-y-3.5 text-sm">
+              {connectLinks.map((item) => (
+                <li key={item.label}>
+                  <PortfolioLink
+                    href={item.href}
+                    target={item.external ? "_blank" : undefined}
+                    rel={item.external ? "noopener noreferrer" : undefined}
+                    className="group inline-flex items-center gap-1 hover:text-gray-900 dark:hover:text-white transition-colors duration-150"
+                  >
+                    <span>{item.label}</span>
+                    {item.external && (
+                      <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    )}
+                  </PortfolioLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+
         </div>
 
-        {/* Footer Bottom */}
-        <div className="mt-14 pt-8 border-t border-gray-200 dark:border-gray-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500 dark:text-gray-400">
-          <p>
-            &copy; {new Date().getFullYear()} Md Zikrullah. All rights reserved.
-          </p>
-          <p>
-            Crafted with{" "}
-            <span className="font-medium text-gray-800 dark:text-gray-200">Next.js</span> &amp;{" "}
-            <span className="font-medium text-teal-600 dark:text-teal-400">Tailwind CSS</span>
-          </p>
+        <div className="md:mt-9 md:border-t md:border-gray-200 md:pt-5 dark:md:border-gray-800">
+          <Copyright />
         </div>
       </div>
     </footer>
@@ -175,25 +174,7 @@ export function MobileFooterMenu({ onNavigate }: { onNavigate: () => void }) {
 
       <div className="mt-4">
         <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-          Portfolio
-        </h3>
-        {portfolioLinks.map((item) => (
-          <Link
-            key={item.label}
-            href={item.href}
-            target={item.external ? "_blank" : undefined}
-            rel={item.external ? "noopener noreferrer" : undefined}
-            onClick={onNavigate}
-            className={menuLinkClass}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </div>
-
-      <div className="mt-4">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-          Explore more
+          Explore
         </h3>
         {exploreLinks.map((item) => (
           <Link
@@ -207,6 +188,24 @@ export function MobileFooterMenu({ onNavigate }: { onNavigate: () => void }) {
         ))}
       </div>
 
+      <div className="mt-4">
+        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+          Work &amp; Connect
+        </h3>
+        {connectLinks.map((item) => (
+          <PortfolioLink
+            key={item.label}
+            href={item.href}
+            target={item.external ? "_blank" : undefined}
+            rel={item.external ? "noopener noreferrer" : undefined}
+            onClick={onNavigate}
+            className={menuLinkClass}
+          >
+            {item.label}
+          </PortfolioLink>
+        ))}
+      </div>
+
       <div className="mt-5 flex items-center gap-2">
         {socialLinks.map((link) =>
           link.href.startsWith("/") ? (
@@ -215,7 +214,7 @@ export function MobileFooterMenu({ onNavigate }: { onNavigate: () => void }) {
               href={link.href}
               aria-label={link.label}
               onClick={onNavigate}
-              className="rounded-lg border border-gray-200 p-2 text-gray-600 hover:text-blue-600 dark:border-gray-800 dark:text-gray-300 dark:hover:text-blue-400"
+              className="rounded-lg border border-gray-200 p-2 text-gray-600 hover:text-amber-700 dark:border-gray-800 dark:text-gray-300 dark:hover:text-[#FFAF00]"
             >
               {link.icon}
             </Link>
@@ -227,7 +226,7 @@ export function MobileFooterMenu({ onNavigate }: { onNavigate: () => void }) {
               rel={link.external ? "noopener noreferrer" : undefined}
               aria-label={link.label}
               onClick={onNavigate}
-              className="rounded-lg border border-gray-200 p-2 text-gray-600 hover:text-blue-600 dark:border-gray-800 dark:text-gray-300 dark:hover:text-blue-400"
+              className="rounded-lg border border-gray-200 p-2 text-gray-600 hover:text-amber-700 dark:border-gray-800 dark:text-gray-300 dark:hover:text-[#FFAF00]"
             >
               {link.icon}
             </a>
@@ -235,9 +234,9 @@ export function MobileFooterMenu({ onNavigate }: { onNavigate: () => void }) {
         )}
       </div>
 
-      <p className="mt-5 text-xs leading-5 text-gray-500 dark:text-gray-400">
-        © {new Date().getFullYear()} Md Zikrullah. All rights reserved.
-      </p>
+      <div className="mt-5">
+        <Copyright />
+      </div>
     </section>
   );
 }

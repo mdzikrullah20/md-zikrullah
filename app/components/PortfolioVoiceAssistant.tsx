@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { selectAssistantVoice } from './assistantVoice';
+import PortfolioLink from "./PortfolioLink";
 import {
   Mic,
   MicOff,
@@ -21,6 +22,11 @@ import {
   ThumbsDown,
   MessageSquare,
 } from 'lucide-react';
+
+import {
+  INITIAL_GREETING, formatForSpeech, generateAssistantReply,
+  getContextualSuggestions, typingFrames, type MemoryState,
+} from '../data/portfolioAssistant';
 
 const UK_LOCALE = 'en-GB';
 
@@ -53,673 +59,12 @@ interface SpeechRecognitionLike {
 
 type SpeechRecognitionCtorLike = new () => SpeechRecognitionLike;
 
-const DEFAULT_Question = [
-  // About
-  'Who is Md Zikrullah?',
-  'How can I contact him?',
-  'Where can I find his GitHub?',
-  'What are his career goals?',
-
-  // Skills & Experience
-  'What are his technical skills?',
-  'What is his work experience?',
-  'What technologies does he work with?',
-  'What are his strongest skills?',
-  'Is he a frontend or full-stack developer?',
-  'What frameworks does he know?',
-
-  // Projects
-  'Show me his best projects',
-  'Tell me about his latest project',
-  'Which projects has he built?',
-  'Explain his projects and technologies used',
-  'What was his role in these projects?',
-  'Can I see his live projects?',
-
-  // Education & Career
-  'What is his educational background?',
-  'Is he available for work?',
-  'Is he looking for new opportunities?',
-  'Why should I hire him?',
-  'What makes him different from other developers?',
-
-  // Technical
-  'Does he work with Next.js?',
-  'Does he have experience with AI?',
-  'Can he build full-stack applications?',
-  'Can he build e-commerce websites?',
-  'What is his development workflow?',
-
-  // Contact
-  'How can I contact him?',
-  'Can I hire him for a project?',
-  'How can I collaborate with him?',
-  'Does he accept freelance projects?',
-  'Where can I find his GitHub?',
-  'Can I download his resume?',
-];
-
-const DEVELOPER_PROFILE = {
-  name: 'Md Zikrullah',
-  assistantName: 'AI Assistant',
-  role: 'Full-Stack Software Engineer & Web Developer',
-  location: 'Hyderabad, Telangana, India',
-  email: 'work.zikrullah@gmail.com',
-  phone: '8084872966',
-  github: 'https://github.com/mdzikrullah20',
-  experience: [
-    {
-      role: 'Software Engineer',
-      company: 'Labtron Equipment Ltd',
-      period: 'Jul 13, 2026 - Present',
-      summary:
-        'Builds and maintains web applications, dynamic product and category pages, optimised MySQL queries, and SEO with PHP, CodeIgniter 3, MySQL, HTML5, CSS3, JavaScript, and Bootstrap.',
-    },
-    {
-      role: 'Associate Software Engineer',
-      company: 'Prastanda Consulting',
-      period: 'Mar 2025 - Mar 2026',
-      summary:
-        'Built responsive React.js, Next.js, and TypeScript applications, improved load performance and SEO, integrated REST APIs and analytics, and collaborated in Agile workflows.',
-    },
-    {
-      role: 'Junior Software Developer Intern',
-      company: 'LeopardRuns Innovations and Technology',
-      period: 'Jan 2025 - Mar 2025',
-      summary:
-        'Built responsive React.js, HTML, CSS, and JavaScript interfaces with strong accessibility and SEO practices.',
-    },
-  ],
-  skills: {
-    languages: 'JavaScript (ES6+), TypeScript, Python, PHP, HTML5, CSS3',
-    frontend:
-      'React.js, Next.js, React Native, Tailwind CSS, Bootstrap, Framer Motion, Responsive Web Design, SSR/SSG',
-    backend:
-      'Node.js, Express.js, FastAPI, Django, PHP, CodeIgniter 3, REST APIs, JWT, OAuth 2.0, WebSockets',
-    databasesAndTools:
-      'MySQL, MongoDB, Redux Toolkit, Zustand, Git, GitHub Actions, Docker, Linux, Nginx, AWS (EC2, S3), Vercel, Netlify, Jest, Postman, Jira, Figma',
-  },
-  projects: {
-    zikks: {
-      name: 'zikks.com',
-      summary:
-        'Digital transformation company website offering AI solutions, Salesforce services, custom app development, web development, UI/UX design, and digital marketing, focused on helping businesses grow through modern technology.',
-      tech: 'Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Vercel',
-    },
-    laboquest: {
-      name: 'Laboquest / LABOVAMED',
-      summary:
-        'Laboratory and medical equipment web application built for structured equipment discovery and clean UI.',
-      tech: 'Next.js, Tailwind CSS, Roboto typography',
-    },
-    movingplace: {
-      name: 'MovingPlace.com',
-      summary:
-        'Web platform focused on load speed, code splitting, Headless CMS APIs, and technical SEO.',
-      tech: 'Modern web stack, Headless CMS APIs, SEO',
-    },
-    securityplace: {
-      name: 'SecurityPlace.com',
-      summary:
-        'Responsive multi-page application built with Next.js SSR, reusable components across 32+ pages, and mobile-first layout.',
-      tech: 'Next.js (SSR), reusable component library',
-    },
-  },
-  education: 'B.Tech in Computer Science (2023 - 2026), RGPV, Bhopal, India',
-  certification:
-    'Full-Stack Web Development Certificate — Udemy (Dec 2024): React.js, Node.js, Express.js, Tailwind CSS, Bootstrap',
-};
-
-const GREETING_REPLIES = {
-  en: [
-    'Hey! 👋 What would you like to know about Zikrullah?',
-    'Hi there! How can I help you?',
-    'Hello! Looking to explore his portfolio?',
-    "Hey! I'm here. Ask me anything.",
-  ],
-  hinglish: [
-    'Hey! 👋 Zikrullah ke baare mein kya jaanna chahenge?',
-    'Hi! Bataiye main kaise help kar sakta hoon?',
-    'Hello! Portfolio explore karna hai ya kisi project ke baare mein poochhna hai?',
-  ],
-  hindi: [
-    'नमस्ते! 👋 आप ज़िकरुल्लाह के बारे में क्या जानना चाहेंगे?',
-    'नमस्कार! बताइए मैं आपकी कैसे मदद कर सकता हूँ?',
-  ],
-};
-
-const UNKNOWN_REPLIES = {
-  en: [
-    "I don't have that information confirmed yet, so I don't want to guess. You can ask Zikrullah directly through the contact section for an accurate answer.",
-    "I'm not sure about that one, and I don't want to give you wrong details. Feel free to reach out to Zikrullah directly via the portfolio contact page.",
-    "That information isn't available to me right now. You can contact Zikrullah directly for the exact details.",
-  ],
-  hinglish: [
-    'Is baare mein mere paas confirmed information nahi hai, isliye main guess nahi karna chahta. Aap Zikrullah se directly contact section ke through pooch sakte hain.',
-    'Mujhe iski exact detail abhi confirm nahi hai. Sahi answer ke liye aap Zikrullah se directly contact kar sakte hain.',
-  ],
-  hindi: [
-    'मेरे पास इस विषय की पक्की जानकारी उपलब्ध नहीं है, इसलिए मैं अंदाज़ा नहीं लगाना चाहता। सटीक जानकारी के लिए आप ज़िकरुल्लाह से सीधे संपर्क कर सकते हैं।',
-  ],
-};
-
-const INITIAL_GREETING =
-  "Hey! 👋 I'm Zikrullah's AI portfolio assistant. Ask me about his skills, projects, experience, or how to connect with him.";
-
-const DEFAULT_SUGGESTIONS = DEFAULT_Question.slice(0, 4);
-
-interface MemoryState {
-  activeTopic: keyof typeof DEVELOPER_PROFILE.projects | null;
-  greetingIdx: number;
-  unknownIdx: number;
-}
-
-interface AssistantResponse {
-  reply: string;
-  link: { label: string; href: string } | null;
-  memory: MemoryState;
-}
-
-function getContextualSuggestions(
-  topic: keyof typeof DEVELOPER_PROFILE.projects | null
-) {
-  if (topic === 'zikks') {
-    return [
-      'What technologies were used in zikks.com?',
-      'Tell me about Laboquest / LABOVAMED',
-      'What are his technical skills?',
-      'How can I contact him?',
-    ];
-  }
-  if (topic === 'laboquest') {
-    return [
-      'What stack powers Laboquest / LABOVAMED?',
-      'Tell me about zikks.com',
-      'What is his work experience?',
-      'How can I contact him?',
-    ];
-  }
-  return DEFAULT_SUGGESTIONS;
-}
-
-function formatForSpeech(text = '') {
-  return text
-    .replace(/\*\*/g, '')
-    .replace(/[#*`•😄👋]/g, '')
-    .replace(/https?:\/\/\S+/g, '')
-    .replace(/\n+/g, '. ')
-    .trim();
-}
-
-function detectLanguage(text: string): 'en' | 'hinglish' | 'hindi' {
-  if (/[\u0900-\u097F]/.test(text)) return 'hindi';
-  const q = text.toLowerCase();
-  if (
-    /\b(kaun|kya|kaise|kitna|kitni|batao|bataiye|karo|karte|banate|hai|hain|aur|ke baare|kahan|umar|salary|yaar|bhai|acha|theek)\b/.test(
-      q
-    )
-  ) {
-    return 'hinglish';
-  }
-  return 'en';
-}
-
-function getRotatedUnknown(
-  lang: 'en' | 'hinglish' | 'hindi',
-  memory: MemoryState
-): AssistantResponse {
-  const list = UNKNOWN_REPLIES[lang];
-  const idx = memory.unknownIdx % list.length;
-  return {
-    reply: list[idx],
-    link: { label: 'Contact Zikrullah', href: '/quote' },
-    memory: { ...memory, unknownIdx: memory.unknownIdx + 1 },
-  };
-}
-
-function generateAssistantReply(
-  rawInput: string,
-  memory: MemoryState
-): AssistantResponse {
-  const text = rawInput.trim();
-  const q = text.toLowerCase();
-  const lang = detectLanguage(text);
-
-  const updatedMemory: MemoryState = { ...memory };
-  if (q.includes('zikks')) updatedMemory.activeTopic = 'zikks';
-  else if (q.includes('laboquest') || q.includes('labovamed'))
-    updatedMemory.activeTopic = 'laboquest';
-  else if (q.includes('movingplace')) updatedMemory.activeTopic = 'movingplace';
-  else if (q.includes('securityplace')) updatedMemory.activeTopic = 'securityplace';
-
-  // 1. Greetings (short, rotated)
-  if (
-    /^(hi|hello|hey|hii|yo|namaste|namaskar|assalam|good morning|good afternoon|good evening|what's up|whats up|sup|how are you|kaise ho|kya haal)[!.?\s]*$/i.test(
-      q
-    )
-  ) {
-    const list = GREETING_REPLIES[lang];
-    const idx = updatedMemory.greetingIdx % list.length;
-    updatedMemory.greetingIdx += 1;
-    return {
-      reply: list[idx],
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  // 2. Casual / Fun / Jokes
-  if (q.includes('joke') || q.includes('funny') || q.includes('roast')) {
-    return {
-      reply:
-        "Why do programmers prefer dark mode? Because light attracts bugs! 😄 Anyway, want to check out Zikrullah's skills or projects?",
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  // 3. Personal / Private Questions (never invent age, relationship, weaknesses)
-  if (
-    q.includes('girlfriend') ||
-    q.includes('single') ||
-    q.includes('married') ||
-    q.includes('relationship') ||
-    q.includes('how old') ||
-    q.includes('age') ||
-    q.includes('umar') ||
-    q.includes('hobby') ||
-    q.includes('hobbies') ||
-    q.includes('good person') ||
-    q.includes('salary') ||
-    q.includes('ctc') ||
-    q.includes('package') ||
-    q.includes('address') ||
-    q.includes('net worth')
-  ) {
-    return {
-      reply:
-        lang === 'hinglish'
-          ? "Is baare mein mere paas confirmed information nahi hai 😄 Aap Zikrullah se directly pooch sakte hain."
-          : "That’s something I don't have confirmed information about 😄",
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  if (q.includes('weakness') || q.includes('weaknesses')) {
-    return {
-      reply:
-        "I don't have enough confirmed information to judge his personal weaknesses—you can ask Zikrullah directly during a conversation or interview.",
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  // 4. Identity & Creator
-  if (
-    q.includes('who created you') ||
-    q.includes('who made you') ||
-    q.includes('kisne banaya')
-  ) {
-    return {
-      reply:
-        lang === 'hinglish'
-          ? 'Mujhe Md Zikrullah ne banaya hai taaki visitors unke portfolio aur kaam ke baare mein easily jaan sakein.'
-          : 'I was created by Md Zikrullah to help people explore his portfolio and learn about his work.',
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  if (
-    q.includes('who are you') ||
-    q.includes('your name') ||
-    q.includes('tum kaun') ||
-    q === 'assistant'
-  ) {
-    return {
-      reply:
-        lang === 'hinglish'
-          ? 'Main Zikrullah ka AI portfolio assistant hoon. Main unki skills, projects, experience aur contact details ke baare mein bata sakta hoon.'
-          : 'I’m Zikrullah’s AI portfolio assistant. I can tell you about his skills, projects, experience, and help you connect with him.',
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  // 5. Opinions / Strengths ("Is he a good developer?", "Why should I hire him?")
-  if (
-    q.includes('good developer') ||
-    q.includes('talented') ||
-    q.includes('hardworking') ||
-    q.includes('why should i hire') ||
-    q.includes('different from other developers') ||
-    q.includes('strongest skills')
-  ) {
-    return {
-      reply:
-        'Based on his documented work, Zikrullah brings full-stack execution across React, Next.js, TypeScript, Node.js, and PHP/MySQL, with practical focus on SSR performance, reusable UI architecture, and technical SEO.',
-      link: { label: 'View Resume', href: '/resume' },
-      memory: updatedMemory,
-    };
-  }
-
-  // 6. About Zikrullah / Background / Career Goals
-  if (q.includes('career goal') || q.includes('career goals')) {
-    return {
-      reply:
-        'He focuses on engineering scalable full-stack web applications, responsive user interfaces, and AI-enabled digital products.',
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  if (
-    q.includes('who is') ||
-    q.includes('tell me about him') ||
-    q.includes('about him') ||
-    q.includes('about zikrullah') ||
-    q.includes('his background') ||
-    q.includes('introduce') ||
-    q.includes('zikrullah kaun')
-  ) {
-    return {
-      reply:
-        lang === 'hinglish'
-          ? `${DEVELOPER_PROFILE.name} ${DEVELOPER_PROFILE.location} se ek Full-Stack Software Engineer hain. Wo React, Next.js, TypeScript, Node.js aur PHP ke saath modern web applications banate hain.`
-          : `${DEVELOPER_PROFILE.name} is a ${DEVELOPER_PROFILE.role} based in ${DEVELOPER_PROFILE.location}, building modern, responsive web applications across frontend and backend technologies.`,
-      link: { label: 'View Resume', href: '/resume' },
-      memory: updatedMemory,
-    };
-  }
-
-  // 7. Skills & Technical Capabilities (short by default, detailed when asked)
-  if (q.includes('frontend or full-stack') || q.includes('build full-stack')) {
-    return {
-      reply:
-        'He is a Full-Stack Software Engineer—building responsive React/Next.js frontends as well as Node.js, Python, and PHP/MySQL backends and REST APIs.',
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  if (q.includes('frameworks does he know') || q.includes('framework')) {
-    return {
-      reply:
-        'Frontend & mobile: React.js, Next.js, React Native, Tailwind CSS, Bootstrap. Backend: Express.js, FastAPI, Django, and CodeIgniter 3.',
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  if (q.includes('work with next.js') || q.includes('next.js')) {
-    return {
-      reply:
-        'Yes—Next.js is one of his primary frameworks, which he uses for App Router architecture, Server-Side Rendering (SSR), static generation, and SEO in projects like zikks.com, Laboquest, and SecurityPlace.com.',
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  if (q.includes('experience with ai')) {
-    return {
-      reply:
-        'Yes—he integrates AI solutions and conversational assistants into modern web applications alongside his full-stack engineering work.',
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  if (q.includes('e-commerce') || q.includes('ecommerce')) {
-    return {
-      reply:
-        'Yes, he can build responsive web storefronts and product-driven platforms with structured catalogues, APIs, and SEO. Feel free to reach out to discuss your project scope.',
-      link: { label: 'Discuss a Project', href: '/quote' },
-      memory: updatedMemory,
-    };
-  }
-
-  if (q.includes('development workflow') || q.includes('workflow')) {
-    return {
-      reply:
-        'He uses Git & GitHub (branching and PR reviews), Jira, Figma, Postman, Jest, and deploys with Docker, AWS, or Vercel in Agile workflows.',
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  if (
-    q.includes('skill') ||
-    q.includes('stack') ||
-    q.includes('technologies does he work with') ||
-    q.includes('frontend') ||
-    q.includes('backend') ||
-    q.includes('database') ||
-    q.includes('react') ||
-    q.includes('node') ||
-    q.includes('php') ||
-    q.includes('python') ||
-    q.includes('typescript')
-  ) {
-    const wantsDetail =
-      q.includes('detail') ||
-      q.includes('explain') ||
-      q.includes('list') ||
-      q.includes('all');
-
-    return {
-      reply: wantsDetail
-        ? `• **Languages:** ${DEVELOPER_PROFILE.skills.languages}\n• **Frontend:** ${DEVELOPER_PROFILE.skills.frontend}\n• **Backend & APIs:** ${DEVELOPER_PROFILE.skills.backend}\n• **Databases & Tools:** ${DEVELOPER_PROFILE.skills.databasesAndTools}`
-        : 'His core stack includes React.js, Next.js, TypeScript, JavaScript, Tailwind CSS, Node.js, Express.js, Python (FastAPI/Django), PHP (CodeIgniter 3), MySQL, and MongoDB.',
-      link: { label: 'Full Skills in CV', href: '/resume' },
-      memory: updatedMemory,
-    };
-  }
-
-  // 8. Experience & Education
-  if (
-    q.includes('education') ||
-    q.includes('degree') ||
-    q.includes('college') ||
-    q.includes('certif')
-  ) {
-    return {
-      reply: `He holds a ${DEVELOPER_PROFILE.education}, plus a ${DEVELOPER_PROFILE.certification}.`,
-      link: { label: 'Open Resume', href: '/resume' },
-      memory: updatedMemory,
-    };
-  }
-
-  if (
-    q.includes('work experience') ||
-    q.includes('experience') ||
-    q.includes('current company') ||
-    q.includes('current job') ||
-    q.includes('job') ||
-    q.includes('company')
-  ) {
-    const wantsDetail =
-      q.includes('detail') || q.includes('explain') || q.includes('all');
-    if (wantsDetail) {
-      const expLines = DEVELOPER_PROFILE.experience
-        .map((e) => `• **${e.role}** — ${e.company} (${e.period}): ${e.summary}`)
-        .join('\n');
-      return {
-        reply: expLines,
-        link: { label: 'Open Resume', href: '/resume' },
-        memory: updatedMemory,
-      };
-    }
-
-    return {
-      reply:
-        'He works as a Software Engineer at Labtron Equipment Ltd (Jul 2026–Present) and previously worked as an Associate Software Engineer at Prastanda Consulting (Mar 2025–Mar 2026) and Junior Software Developer Intern at LeopardRuns.',
-      link: { label: 'Open Resume', href: '/resume' },
-      memory: updatedMemory,
-    };
-  }
-
-  // 9. Follow-up on active project
-  const projectKeys = Object.keys(DEVELOPER_PROFILE.projects) as Array<
-    keyof typeof DEVELOPER_PROFILE.projects
-  >;
-  const activeTopic = updatedMemory.activeTopic;
-  const activeProj =
-    activeTopic && projectKeys.includes(activeTopic)
-      ? DEVELOPER_PROFILE.projects[activeTopic]
-      : null;
-
-  if (
-    activeProj &&
-    (q.includes('tech') ||
-      q.includes('feature') ||
-      q.includes('more') ||
-      q.includes('this project') ||
-      q.includes('why')) &&
-    !q.includes('projects')
-  ) {
-    return {
-      reply: `${activeProj.name} uses ${activeProj.tech}. ${activeProj.summary}`,
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  // 10. Projects
-  if (q.includes('latest project')) {
-    return {
-      reply: `One of his featured recent projects is **zikks.com** (${DEVELOPER_PROFILE.projects.zikks.tech}) — ${DEVELOPER_PROFILE.projects.zikks.summary}`,
-      link: null,
-      memory: { ...updatedMemory, activeTopic: 'zikks' },
-    };
-  }
-
-  if (q.includes('role in these projects') || q.includes('his role')) {
-    return {
-      reply:
-        'He handled frontend and full-stack architecture, reusable component development, Next.js rendering and speed optimisation, API integration, and technical SEO.',
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  if (
-    q.includes('project') ||
-    q.includes('zikks') ||
-    q.includes('laboquest') ||
-    q.includes('labovamed') ||
-    q.includes('movingplace') ||
-    q.includes('securityplace')
-  ) {
-    if (activeProj && !q.includes('projects')) {
-      return {
-        reply: `**${activeProj.name}** — ${activeProj.summary} Built with ${activeProj.tech}.`,
-        link: null,
-        memory: updatedMemory,
-      };
-    }
-
-    const wantsDetail =
-      q.includes('explain') || q.includes('detail') || q.includes('technologies used');
-
-    return {
-      reply: wantsDetail
-        ? `• **zikks.com** (${DEVELOPER_PROFILE.projects.zikks.tech}) — ${DEVELOPER_PROFILE.projects.zikks.summary}\n• **Laboquest / LABOVAMED** (${DEVELOPER_PROFILE.projects.laboquest.tech}) — ${DEVELOPER_PROFILE.projects.laboquest.summary}\n• **MovingPlace.com** — ${DEVELOPER_PROFILE.projects.movingplace.summary}\n• **SecurityPlace.com** — ${DEVELOPER_PROFILE.projects.securityplace.summary}`
-        : 'His key projects include **zikks.com**, **Laboquest / LABOVAMED**, **MovingPlace.com**, and **SecurityPlace.com**. Which one would you like to know more about?',
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  // 11. Contact, GitHub, Resume & Hiring/Availability
-  if (q.includes('github')) {
-    return {
-      reply: `You can check out his GitHub here: **${DEVELOPER_PROFILE.github}**`,
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  if (q.includes('resume') || q.includes('cv')) {
-    return {
-      reply: 'You can view or download Zikrullah’s resume directly on the Resume page.',
-      link: { label: 'Open Resume', href: '/resume' },
-      memory: updatedMemory,
-    };
-  }
-
-  if (
-    q.includes('available for work') ||
-    q.includes('looking for new opportunities') ||
-    q.includes('accept freelance')
-  ) {
-    return {
-      reply: `I don't have his live real-time availability status confirmed, so it's best to message him directly at **${DEVELOPER_PROFILE.email}** or through the contact page to discuss roles or freelance projects.`,
-      link: { label: 'Contact Zikrullah', href: '/quote' },
-      memory: updatedMemory,
-    };
-  }
-
-  if (
-    q.includes('hire') ||
-    q.includes('collaborate') ||
-    q.includes('recruiter') ||
-    q.includes('service') ||
-    q.includes('quote') ||
-    q.includes('price') ||
-    q.includes('cost') ||
-    q.includes('contact') ||
-    q.includes('email') ||
-    q.includes('phone') ||
-    q.includes('number')
-  ) {
-    return {
-      reply:
-        lang === 'hinglish'
-          ? `Aap Zikrullah ko **${DEVELOPER_PROFILE.email}** par email kar sakte hain, **${DEVELOPER_PROFILE.phone}** par call kar sakte hain, ya Get a Quote page par details share kar sakte hain.`
-          : `You can reach Zikrullah at **${DEVELOPER_PROFILE.email}**, call **${DEVELOPER_PROFILE.phone}**, or share your requirements through the Get a Quote page.`,
-      link: { label: 'Get a Quote', href: '/quote' },
-      memory: updatedMemory,
-    };
-  }
-
-  // 12. General Technical Questions (short direct answers)
-  if (q.includes('why react') || q.includes('what is react')) {
-    return {
-      reply:
-        'React is a JavaScript library for building user interfaces out of reusable, state-driven components, making complex UIs easier to scale and maintain.',
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  if (q.includes('ssr') || q.includes('server side rendering')) {
-    return {
-      reply:
-        'Server-Side Rendering (SSR) renders HTML on the server per request, improving initial load speed and search engine indexing compared to client-only rendering.',
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  if (q.includes('rest api') || q.includes('what is an api')) {
-    return {
-      reply:
-        'A REST API lets a frontend and backend exchange structured data (usually JSON) over standard HTTP methods like GET, POST, PUT, and DELETE.',
-      link: null,
-      memory: updatedMemory,
-    };
-  }
-
-  // 13. Fallback for unknown queries
-  return getRotatedUnknown(lang, updatedMemory);
-}
-
-function renderFormattedText(text: string) {
-  return text.split('\n').map((line, lineIdx) => {
+function renderFormattedText(text: string, streaming: boolean) {
+  const lines = text.split('\n');
+  return lines.map((line, lineIdx) => {
     const parts = line.split(/(\*\*[^*]+\*\*)/g);
     return (
-      <p key={lineIdx} className={lineIdx > 0 ? 'mt-1.5' : ''}>
+      <p key={lineIdx} className={lineIdx > 0 ? 'pva-msg mt-3' : ''}>
         {parts.map((part, partIdx) => {
           if (part.startsWith('**') && part.endsWith('**')) {
             return (
@@ -733,6 +78,9 @@ function renderFormattedText(text: string) {
           }
           return <React.Fragment key={partIdx}>{part}</React.Fragment>;
         })}
+        {streaming && lineIdx === lines.length - 1 && (
+          <span aria-hidden="true" className="ml-1 inline-block h-4 w-1 animate-pulse bg-[#FFAF00] align-middle" />
+        )}
       </p>
     );
   });
@@ -768,10 +116,18 @@ export default function PortfolioVoiceAssistant() {
     },
   ]);
 
+  const memoryRef = useRef(memory);
+  const pendingVoice = useRef<AbortController | null>(null);
+  const stopSpeech = () => {
+    pendingVoice.current?.abort();
+    pendingVoice.current = null;
+    window.speechSynthesis?.cancel();
+  };
+
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const listEndRef = useRef<HTMLDivElement | null>(null);
   const liveVoiceRef = useRef(false);
-  const streamTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const streamTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finalTranscriptRef = useRef('');
   const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -784,29 +140,17 @@ export default function PortfolioVoiceAssistant() {
   }, [messages, isOpen, isFullScreen, isTyping]);
 
   useEffect(() => {
+    // Start loading the browser's voice list before the first reply.
+    window.speechSynthesis?.getVoices();
     return () => {
-      if (streamTimerRef.current) clearInterval(streamTimerRef.current);
+      if (streamTimerRef.current) clearTimeout(streamTimerRef.current);
       if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
       if (typeof window !== 'undefined') {
-        window.speechSynthesis?.cancel();
+        stopSpeech();
       }
       recognitionRef.current?.stop?.();
     };
   }, []);
-
-  const pickUkVoice = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      return null;
-    }
-    const voices = window.speechSynthesis.getVoices() || [];
-    return (
-      voices.find((v) => v.lang?.toLowerCase() === 'en-gb') ||
-      voices.find((v) => v.lang?.toLowerCase().startsWith('en-gb')) ||
-      voices.find((v) => v.name?.toLowerCase().includes('uk')) ||
-      voices.find((v) => v.lang?.toLowerCase().startsWith('en')) ||
-      null
-    );
-  };
 
   const submitSpokenSentence = (spokenText: string) => {
     if (silenceTimerRef.current) {
@@ -935,15 +279,11 @@ export default function PortfolioVoiceAssistant() {
       return;
     }
 
-    window.speechSynthesis.cancel();
+    stopSpeech();
+    const synth = window.speechSynthesis;
     const utterance = new SpeechSynthesisUtterance(formatForSpeech(text));
-    const ukVoice = pickUkVoice();
-    if (ukVoice) {
-      utterance.voice = ukVoice;
-    }
-    utterance.lang = UK_LOCALE;
     utterance.rate = 0.98;
-    utterance.pitch = 1.02;
+    utterance.pitch = 1;
 
     utterance.onstart = () => setIsSpeaking(true);
     utterance.onend = () => {
@@ -956,7 +296,25 @@ export default function PortfolioVoiceAssistant() {
       setIsSpeaking(false);
     };
 
-    window.speechSynthesis.speak(utterance);
+    const play = () => {
+      pendingVoice.current?.abort();
+      pendingVoice.current = null;
+      const voice = selectAssistantVoice(synth.getVoices(), text);
+      if (voice) utterance.voice = voice;
+      utterance.lang = voice?.lang || UK_LOCALE;
+      synth.speak(utterance);
+    };
+
+    if (synth.getVoices().length) {
+      play();
+    } else {
+      // Some browsers populate voices asynchronously on first use.
+      const controller = new AbortController();
+      pendingVoice.current = controller;
+      synth.addEventListener('voiceschanged', play, { signal: controller.signal });
+      const fallback = window.setTimeout(play, 900);
+      controller.signal.addEventListener('abort', () => window.clearTimeout(fallback));
+    }
   };
 
   const streamAssistantMessage = (
@@ -964,42 +322,33 @@ export default function PortfolioVoiceAssistant() {
     link: { label: string; href: string } | null,
     autoSpeakInCall: boolean
   ) => {
-    if (streamTimerRef.current) clearInterval(streamTimerRef.current);
+    if (streamTimerRef.current) clearTimeout(streamTimerRef.current);
 
     setIsTyping(true);
     setMessages((prev) => [...prev, { role: 'assistant', text: '', link: null }]);
 
-    const words = fullText.split(' ');
+    if (autoSpeakInCall) speakText(fullText, { autoContinueCall: true });
+
+    const frames = typingFrames(fullText);
     let index = 0;
-
-    // Chat mode me auto-speak band: sirf live voice mode me bolta hai
-    if (autoSpeakInCall) {
-      speakText(fullText, { autoContinueCall: true });
-    }
-
-    streamTimerRef.current = setInterval(() => {
-      index += 3;
-      const slice = words.slice(0, index).join(' ');
-      const done = index >= words.length;
-
-      setMessages((prev) => {
-        const copy = [...prev];
-        const lastIdx = copy.length - 1;
-        if (lastIdx >= 0 && copy[lastIdx].role === 'assistant') {
-          copy[lastIdx] = {
-            role: 'assistant',
-            text: done ? fullText : slice,
-            link: done ? link : null,
-          };
-        }
-        return copy;
-      });
-
+    let visible = '';
+    const reveal = () => {
+      visible += frames[index++];
+      const done = index === frames.length;
+      const text = visible;
+      setMessages(prev => [
+        ...prev.slice(0, -1),
+        { role: 'assistant', text, link: done ? link : null },
+      ]);
       if (done) {
-        if (streamTimerRef.current) clearInterval(streamTimerRef.current);
+        streamTimerRef.current = null;
         setIsTyping(false);
+        return;
       }
-    }, 32);
+      const pause = frames[index].startsWith('\n') ? 380 : 105;
+      streamTimerRef.current = setTimeout(reveal, pause);
+    };
+    streamTimerRef.current = setTimeout(reveal, 170);
   };
 
   const handleOpenAssistant = () => {
@@ -1008,12 +357,13 @@ export default function PortfolioVoiceAssistant() {
 
   const handleSend = (overrideText?: string) => {
     const query = (overrideText ?? input).trim();
-    if (!query || isTyping) return;
+    if (!query || streamTimerRef.current) return;
 
     const { reply, link, memory: nextMemory } = generateAssistantReply(
       query,
-      memory
+      memoryRef.current
     );
+    memoryRef.current = nextMemory;
     setMemory(nextMemory);
     setMessages((prev) => [...prev, { role: 'user', text: query, link: null }]);
     setInput('');
@@ -1048,23 +398,21 @@ export default function PortfolioVoiceAssistant() {
       recognitionRef.current?.stop?.();
       setIsListening(false);
       if (typeof window !== 'undefined') {
-        window.speechSynthesis?.cancel();
+        stopSpeech();
       }
       setIsSpeaking(false);
     }
   };
 
   const handleResetChat = () => {
-    if (streamTimerRef.current) clearInterval(streamTimerRef.current);
+    if (streamTimerRef.current) clearTimeout(streamTimerRef.current);
     if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
-    if (typeof window !== 'undefined') window.speechSynthesis?.cancel();
+    if (typeof window !== 'undefined') stopSpeech();
     setIsTyping(false);
     setIsSpeaking(false);
-    setMemory({
-      activeTopic: null,
-      greetingIdx: 0,
-      unknownIdx: 0,
-    });
+    streamTimerRef.current = null;
+    memoryRef.current = { activeTopic: null, greetingIdx: 0, unknownIdx: 0 };
+    setMemory(memoryRef.current);
     setMessages([{ role: 'assistant', text: INITIAL_GREETING, link: null }]);
     setFeedback({});
     setCopiedIdx(null);
@@ -1092,7 +440,7 @@ export default function PortfolioVoiceAssistant() {
   // Chat message ke niche diya gaya voice button click karne par hi bolega
   const handleSpeakMessage = (text: string) => {
     if (isSpeaking && typeof window !== 'undefined') {
-      window.speechSynthesis?.cancel();
+      stopSpeech();
       setIsSpeaking(false);
       return;
     }
@@ -1124,14 +472,14 @@ export default function PortfolioVoiceAssistant() {
     setLiveVoiceMode(false);
     if (silenceTimerRef.current) clearTimeout(silenceTimerRef.current);
     recognitionRef.current?.stop?.();
-    if (typeof window !== 'undefined') window.speechSynthesis?.cancel();
+    if (typeof window !== 'undefined') stopSpeech();
   };
 
   const toggleMute = () => {
     const next = !voiceEnabled;
     setVoiceEnabled(next);
     if (!next && typeof window !== 'undefined') {
-      window.speechSynthesis?.cancel();
+      stopSpeech();
       setIsSpeaking(false);
     }
   };
@@ -1430,16 +778,13 @@ export default function PortfolioVoiceAssistant() {
 
                   return (
                     <div key={idx} className="pva-msg">
-                      <div className="leading-7 text-gray-900 dark:text-gray-100">
-                        {renderFormattedText(msg.text)}
-                        {isStreamingThis && (
-                          <span className="ml-1 inline-block h-4 w-1.5 animate-pulse bg-[#FFAF00] align-middle" />
-                        )}
+                      <div className="break-words leading-6 text-gray-900 dark:text-gray-100">
+                        {renderFormattedText(msg.text, isStreamingThis)}
                       </div>
 
                       {msg.link && (
                         <div className="mt-3">
-                          <Link
+                          <PortfolioLink
                             href={msg.link.href}
                             onClick={() => {
                               setIsOpen(false);
@@ -1449,7 +794,7 @@ export default function PortfolioVoiceAssistant() {
                           >
                             {msg.link.label}
                             <ArrowUpRight size={13} />
-                          </Link>
+                          </PortfolioLink>
                         </div>
                       )}
 
@@ -1534,7 +879,7 @@ export default function PortfolioVoiceAssistant() {
               </div>
 
               {/* Follow-up chips */}
-              {!isFreshChat && (
+              {!isFreshChat && !isTyping && (
                 <div className={`pva-hide-scroll flex gap-2 overflow-x-auto px-3 pb-2 ${fsPad}`}>
                   {suggestions.map((question) => (
                     <button
@@ -1570,6 +915,7 @@ export default function PortfolioVoiceAssistant() {
                   <button
                     type="button"
                     onClick={toggleSingleMic}
+                    disabled={isTyping}
                     title={isListening ? 'Done speaking — send now' : 'Speak your question'}
                     aria-label={isListening ? 'Stop and send' : 'Speak your question'}
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFAF00] cursor-pointer ${
@@ -1593,6 +939,7 @@ export default function PortfolioVoiceAssistant() {
                     </button>
                   ) : (
                     <button
+                      disabled={isTyping}
                       key="voice"
                       type="button"
                       onClick={toggleLiveVoiceChat}

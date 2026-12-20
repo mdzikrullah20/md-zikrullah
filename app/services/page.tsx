@@ -1,6 +1,6 @@
 'use client';
 
-import Link from 'next/link';
+import PortfolioLink from "../components/PortfolioLink";
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -208,7 +208,7 @@ export default function ServicesPage() {
                     ))}
                   </div>
 
-                  <Link
+                  <PortfolioLink
                     href={serviceQuoteHref}
                     className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-amber-700 transition-colors group-hover:text-amber-600 dark:text-[#FFAF00] dark:group-hover:text-amber-300"
                   >
@@ -217,7 +217,7 @@ export default function ServicesPage() {
                       size={16}
                       className="transition-transform duration-300 group-hover:translate-x-1"
                     />
-                  </Link>
+                  </PortfolioLink>
                 </div>
               </motion.article>
             );
@@ -243,13 +243,13 @@ export default function ServicesPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Link
+            <PortfolioLink
               href="/quote"
               className="inline-flex items-center gap-2 rounded-full bg-[#FFAF00] px-6 py-3.5 text-sm font-semibold text-black shadow-md shadow-amber-500/20 transition hover:bg-amber-400"
             >
               Get a Quote
               <ArrowUpRight size={17} />
-            </Link>
+            </PortfolioLink>
             <a
               href="mailto:work.zikrullah@gmail.com"
               className="inline-flex items-center gap-2 rounded-full border border-gray-300 px-6 py-3.5 text-sm font-semibold text-gray-900 transition hover:border-[#FFAF00] dark:border-slate-700 dark:text-white"

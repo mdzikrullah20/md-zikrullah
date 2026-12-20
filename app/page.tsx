@@ -2,7 +2,8 @@
 
 import Head from "next/head";
 
-import { ThemeProvider } from "./components/ThemeContextType";
+import Experience from "./components/Experience";
+import BlogPreview from "./components/BlogPreview";
 import Hero from "./components/Hero";
 import About from "./components/about";
 import Skills from "./components/Skills";
@@ -13,7 +14,7 @@ import TeamSection from "./components/TeamSection";
 
 export default function Home() {
   return (
-    <ThemeProvider>
+    <>
       <Head>
         {/* ============================= */}
         {/* BASIC SEO */}
@@ -197,7 +198,7 @@ export default function Home() {
       {/* MAIN WEBSITE */}
       {/* ============================= */}
 
-      <main className="bg-zinc-50 dark:bg-black font-sans transition-colors duration-300">
+      <div className="bg-zinc-50 dark:bg-black font-sans transition-colors duration-300">
 
         {/* Hero */}
         <Hero />
@@ -208,21 +209,25 @@ export default function Home() {
         {/* Skills */}
         <Skills />
 
+        <Experience />
+
         {/* Projects */}
         <Projects />
 
-        <TeamSection/>
+        <TeamSection />
+
+        <BlogPreview />
 
         {/* Contact */}
         <Contact />
 
-      </main>
+      </div>
 
       {/* ============================= */}
       {/* BACK TO TOP */}
       {/* ============================= */}
 
       {/* <BackToTop /> */}
-    </ThemeProvider>
+    </>
   );
 }

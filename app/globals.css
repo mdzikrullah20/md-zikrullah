@@ -293,3 +293,10 @@ html:not(.dark) body > div > nav,
 html:not(.dark) body > div > footer {
   background-color: #ffffff !important;
 }
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
+section[id] {
+  scroll-margin-top: 5rem;
+}
