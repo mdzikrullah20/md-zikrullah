@@ -200,25 +200,13 @@ export default function Home() {
 
       <div className="bg-zinc-50 dark:bg-black font-sans transition-colors duration-300">
 
-        {/* Hero */}
         <Hero />
-
-        {/* About */}
         <About />
-
-        {/* Skills */}
-        <Skills />
-
         <Experience />
-
-        {/* Projects */}
+        <Skills />
         <Projects />
-
         <TeamSection />
-
         <BlogPreview />
-
-        {/* Contact */}
         <Contact />
 
       </div>

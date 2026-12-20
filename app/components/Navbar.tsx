@@ -26,8 +26,8 @@ import { MobileFooterMenu } from './Footer';
 const navLinks = [
   { name: 'Home', href: '#home', icon: <Home className="w-4 h-4" /> },
   { name: 'About', href: '#about', icon: <User className="w-4 h-4" /> },
-  { name: 'Skills', href: '#skills', icon: <Code className="w-4 h-4" /> },
   { name: 'Experience', href: '#experience', icon: <Layers className="w-4 h-4" /> },
+  { name: 'Skills', href: '#skills', icon: <Code className="w-4 h-4" /> },
   { name: 'Projects', href: '#projects', icon: <Briefcase className="w-4 h-4" /> },
   { name: 'Blog', href: '/blog', icon: <BookOpen className="w-4 h-4" /> },
   { name: 'Contact', href: '/contact', icon: <Mail className="w-4 h-4" /> },

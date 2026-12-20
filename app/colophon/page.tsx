@@ -92,16 +92,6 @@ export default function SiteColophon() {
         </div>
 
         {/* Bottom Info */}
-        <div className="mt-12 flex flex-col gap-4 border-t border-gray-200 dark:border-slate-800/80 pt-6 text-sm text-gray-500 dark:text-gray-400 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            Designed &amp; developed by{' '}
-            <span className="font-semibold text-gray-900 dark:text-[#FFAF00]">
-              Md Zikrullah
-            </span>
-          </p>
-
-          <p>© {new Date().getFullYear()} All rights reserved.</p>
-        </div>
       </div>
     </section>
   );

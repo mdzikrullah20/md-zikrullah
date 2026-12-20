@@ -1,3 +1,4 @@
+import { experience } from './experience';
 import { projects } from './portfolioProjects';
 
 const DEVELOPER_PROFILE = {
@@ -8,29 +9,7 @@ const DEVELOPER_PROFILE = {
   email: 'work.zikrullah@gmail.com',
   phone: '8084872966',
   github: 'https://github.com/mdzikrullah20',
-  experience: [
-    {
-      role: 'Software Engineer',
-      company: 'Labtron Equipment Ltd',
-      period: 'Jul 13, 2026 - Present',
-      summary:
-        'Builds and maintains web applications, dynamic product and category pages, optimised MySQL queries, and SEO with PHP, CodeIgniter 3, MySQL, HTML5, CSS3, JavaScript, and Bootstrap.',
-    },
-    {
-      role: 'Associate Software Engineer',
-      company: 'Prastanda Consulting',
-      period: 'Mar 2025 - Mar 2026',
-      summary:
-        'Built responsive React.js, Next.js, and TypeScript applications, improved load performance and SEO, integrated REST APIs and analytics, and collaborated in Agile workflows.',
-    },
-    {
-      role: 'Junior Software Developer Intern',
-      company: 'LeopardRuns Innovations and Technology',
-      period: 'Jan 2025 - Mar 2025',
-      summary:
-        'Built responsive React.js, HTML, CSS, and JavaScript interfaces with strong accessibility and SEO practices.',
-    },
-  ],
+  experience,
   skills: {
     languages: 'JavaScript (ES6+), TypeScript, Python, PHP, HTML5, CSS3',
     frontend:
@@ -300,7 +279,7 @@ export function generateAssistantReply(
       : ['Zikrullah moved from Darbhanga, Bihar, to Hyderabad.', 'At MANUU, an electronics diploma sparked his interest in computer networking.', 'After six months in IT support, he moved into computer science and software development.']);
   }
   if (/goals?|ambition|dream|entrepreneur|aim|sapna|लक्ष्य/.test(q)) return story(['He wants to build useful software and grow as a full-stack engineer.', 'His memoir also describes an interest in starting a business around problems he sees.']);
-  if (/achievements?|accomplishments?/.test(q)) return answer('experience', ['At Prastanda, his résumé reports a **30% improvement in application performance** through lazy loading and code splitting.', 'He also reports **25% better SEO visibility** after adding structured data and server-side rendering.', profile.certification]);
+  if (/achievements?|accomplishments?/.test(q)) return answer('experience', ['At Prastanda, he optimized frontend performance and integrated analytics.', 'At Labtron, he improves technical SEO and Core Web Vitals and integrates AI features.', profile.certification]);
   if (/education|degree|college|university|diploma|manuu|ece\b|rgpv|b\.?tech|stud(y|ied|ies)|qualification|certif|padhai|पढ़ाई|शिक्षा/.test(q) || (more && previous === 'education')) {
     return answer('education', ['**Diploma** — Electronics & Communication Engineering, MANUU, Hyderabad.', '**Degree** — ' + profile.education, '**Certificate** — ' + profile.certification]);
   }

@@ -1,244 +1,153 @@
 import Link from "next/link";
+import { ArrowUpRight, FileText, Github, Linkedin, Mail, Twitter } from "lucide-react";
 import PortfolioLink from "./PortfolioLink";
-import { Github, Linkedin, Twitter, Mail, FileText, ArrowUpRight } from "lucide-react";
 
-const socialLinks = [
-  {
-    icon: <Github className="w-5 h-5" />,
-    href: "https://github.com/mdzikrullah20",
-    label: "GitHub",
-    external: true,
-  },
-  {
-    icon: <Linkedin className="w-5 h-5" />,
-    href: "https://www.linkedin.com/in/md-zikrullah/",
-    label: "LinkedIn",
-    external: true,
-  },
-  {
-    icon: <Twitter className="w-5 h-5" />,
-    href: "https://x.com/MdZikru57949319",
-    label: "Twitter",
-    external: true,
-  },
-  {
-    icon: <Mail className="w-5 h-5" />,
-    href: "mailto:work.zikrullah@gmail.com",
-    label: "Email",
-    external: false,
-  },
-  {
-    icon: <FileText className="w-5 h-5" />,
-    href: "/resume",
-    label: "Resume",
-    external: false,
-  },
+const email = "work.zikrullah@gmail.com";
+
+const profiles = [
+  { label: "GitHub", href: "https://github.com/mdzikrullah20", icon: Github },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/md-zikrullah/", icon: Linkedin },
+  { label: "X (Twitter)", href: "https://x.com/MdZikru57949319", icon: Twitter },
 ];
 
-const exploreLinks = [
+const portfolio = [
+  { label: "About me", href: "/#about" },
+  { label: "Experience", href: "/#experience" },
+  { label: "Skills", href: "/#skills" },
+  { label: "Projects", href: "/#projects" },
+  { label: "Contact", href: "/contact" },
+];
+
+const explore = [
   { label: "Services", href: "/services" },
-  { label: "Journey", href: "/story" },
-];
-
-const connectLinks = [
+  { label: "My journey", href: "/story" },
   { label: "Team", href: "/#team" },
-  { label: "Résumé", href: "/resume", external: true },
-  { label: "Get a quote", href: "/quote" },
+  { label: "Blog", href: "/blog" },
+  { label: "Site colophon", href: "/colophon" },
 ];
 
-function Copyright() {
+const linkStyle =
+  "inline-flex min-h-10 items-center gap-2 text-sm transition-colors hover:text-amber-800 dark:hover:text-[#FFAF00]";
+
+type NavigationProps = { onNavigate?: () => void };
+
+function Profiles({ onNavigate }: NavigationProps) {
   return (
-    <p className="text-center text-xs leading-5 text-gray-500 dark:text-gray-400">
-      &copy; {new Date().getFullYear()} Md Zikrullah. All rights reserved.
-    </p>
+    <div className="flex gap-2">
+      {profiles.map(({ label, href, icon: Icon }) => (
+        <a
+          key={href}
+          href={href}
+          aria-label={label}
+          title={label}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onNavigate}
+          className="grid size-11 place-items-center rounded-full border border-slate-300 text-slate-700 transition-colors hover:border-amber-500 hover:bg-amber-100 hover:text-slate-950 dark:border-slate-700 dark:text-slate-200 dark:hover:border-amber-400 dark:hover:bg-amber-400/10 dark:hover:text-amber-400"
+        >
+          <Icon size={19} aria-hidden="true" />
+        </a>
+      ))}
+    </div>
   );
 }
 
-const Footer = () => {
+function EmailLink({ onNavigate }: NavigationProps) {
   return (
-    <footer className="border-t border-gray-200 bg-gray-50 text-gray-600 transition-colors duration-300 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-400">
-      <div className="mx-auto max-w-7xl px-4 py-5 md:px-6 md:pt-12 md:pb-6 lg:px-8">
-        <div className="hidden gap-8 md:grid md:grid-cols-12 lg:gap-12">
+    <a href={`mailto:${email}`} className={linkStyle} onClick={onNavigate}>
+      <Mail size={16} aria-hidden="true" />
+      {email}
+    </a>
+  );
+}
 
-          {/* Column 1: Personal Branding & Status */}
-          <div className="md:col-span-6 space-y-4">
-            <div>
-              <Link href="/" className="inline-block">
-                <h3 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-                  Md Zikrullah
-                  <span className="text-amber-500 dark:text-[#FFAF00]">.</span>
-                </h3>
-              </Link>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-gray-600 dark:text-gray-400">
-                I build accessible web applications with React, Next.js and Node.js.
-              </p>
+function Actions({ onNavigate }: NavigationProps) {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <PortfolioLink
+        href="/quote"
+        onClick={onNavigate}
+        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#FFAF00] px-4 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-400"
+      >
+        Get a quote <ArrowUpRight size={17} aria-hidden="true" />
+      </PortfolioLink>
+      <Link
+        href="/resume"
+        onClick={onNavigate}
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-300 px-4 text-sm font-semibold text-slate-900 transition-colors hover:border-amber-500 dark:border-slate-700 dark:text-white dark:hover:border-amber-400"
+      >
+        <FileText size={16} aria-hidden="true" /> R&eacute;sum&eacute;
+      </Link>
+    </div>
+  );
+}
+
+function LinkGroup({ title, links, onNavigate }: NavigationProps & {
+  title: string;
+  links: typeof explore;
+}) {
+  return (
+    <div>
+      <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-slate-950 dark:text-white">
+        {title}
+      </h2>
+      <ul>
+        {links.map(({ label, href }) => (
+          <li key={href}>
+            <Link href={href} onClick={onNavigate} className={linkStyle}>
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export default function Footer() {
+  return (
+    <footer className="border-t border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-800 dark:bg-[#020617] dark:text-slate-300 print:hidden">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <div className="grid gap-9 py-10 md:grid-cols-2 md:gap-6 md:py-14">
+          <div>
+            <p className="mb-3 flex items-center gap-2 text-xs font-medium text-emerald-800 dark:text-emerald-400">
+              <span aria-hidden="true" className="size-2 rounded-full bg-emerald-500" />
+              Open to new opportunities and projects
+            </p>
+            <Link href="/" className="text-3xl font-bold tracking-tight text-slate-950 dark:text-white lg:text-4xl">
+              Md Zikrullah<span className="text-[#FFAF00]">.</span>
+            </Link>
+            <p className="mt-2 text-sm">Full-Stack Software Engineer in Hyderabad, India</p>
+            <div className="mb-4 mt-1">
+              <EmailLink />
             </div>
-
-            {/* Availability Badge */}
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50 dark:bg-emerald-950/40 px-3 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-              </span>
-              Open to new opportunities & projects
-            </div>
-
-            {/* Social Icon Buttons */}
-            <div className="flex flex-wrap gap-2.5">
-              {socialLinks.map((link) => {
-                const className =
-                  "p-2.5 rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400 hover:border-amber-500/60 hover:text-amber-700 dark:hover:text-[#FFAF00] hover:-translate-y-0.5 transition-all duration-200 shadow-xs";
-
-                return link.href.startsWith("/") ? (
-                  <Link key={link.label} href={link.href} aria-label={link.label} className={className}>
-                    {link.icon}
-                  </Link>
-                ) : (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    target={link.external ? "_blank" : undefined}
-                    rel={link.external ? "noopener noreferrer" : undefined}
-                    aria-label={link.label}
-                    className={className}
-                  >
-                    {link.icon}
-                  </a>
-                );
-              })}
-            </div>
+            <Actions />
           </div>
 
-          {/* Column 2: Explore */}
-          <div className="md:col-span-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-900 dark:text-white mb-5">
-              Explore
-            </h4>
-            <ul className="space-y-3.5 text-sm">
-              {exploreLinks.map((item) => (
-                <li key={item.label}>
-                  <Link
-                    href={item.href}
-                    className="hover:text-gray-900 dark:hover:text-white transition-colors duration-150"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 3: Work & Connect */}
-          <div className="md:col-span-3">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-900 dark:text-white mb-5">
-              Work &amp; Connect
-            </h4>
-            <ul className="space-y-3.5 text-sm">
-              {connectLinks.map((item) => (
-                <li key={item.label}>
-                  <PortfolioLink
-                    href={item.href}
-                    target={item.external ? "_blank" : undefined}
-                    rel={item.external ? "noopener noreferrer" : undefined}
-                    className="group inline-flex items-center gap-1 hover:text-gray-900 dark:hover:text-white transition-colors duration-150"
-                  >
-                    <span>{item.label}</span>
-                    {item.external && (
-                      <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                    )}
-                  </PortfolioLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-5 md:pl-6 lg:pl-16">
+            <LinkGroup title="Portfolio" links={portfolio} />
+            <LinkGroup title="Explore" links={explore} />
+          </nav>
         </div>
 
-        <div className="md:mt-9 md:border-t md:border-gray-200 md:pt-5 dark:md:border-gray-800">
-          <Copyright />
+        <div className="flex flex-col gap-4 border-t border-slate-200 py-6 sm:flex-row-reverse sm:items-center sm:justify-between sm:pr-24 dark:border-slate-800">
+          <Profiles />
+          <p className="pr-16 text-xs leading-5 sm:pr-0">
+            &copy; {new Date().getFullYear()} Md Zikrullah. All rights reserved.
+          </p>
         </div>
       </div>
     </footer>
   );
-};
-
-export function MobileFooterMenu({ onNavigate }: { onNavigate: () => void }) {
-  const menuLinkClass =
-    "block py-1.5 text-sm text-gray-600 transition-colors hover:text-gray-900 dark:text-gray-300 dark:hover:text-white";
-
-  return (
-    <section className="mt-8 border-t border-gray-200 pt-6 dark:border-gray-800">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-900 dark:text-white">
-        From the footer
-      </h2>
-
-      <div className="mt-4">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-          Explore
-        </h3>
-        {exploreLinks.map((item) => (
-          <Link
-            key={item.label}
-            href={item.href}
-            onClick={onNavigate}
-            className={menuLinkClass}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </div>
-
-      <div className="mt-4">
-        <h3 className="text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
-          Work &amp; Connect
-        </h3>
-        {connectLinks.map((item) => (
-          <PortfolioLink
-            key={item.label}
-            href={item.href}
-            target={item.external ? "_blank" : undefined}
-            rel={item.external ? "noopener noreferrer" : undefined}
-            onClick={onNavigate}
-            className={menuLinkClass}
-          >
-            {item.label}
-          </PortfolioLink>
-        ))}
-      </div>
-
-      <div className="mt-5 flex items-center gap-2">
-        {socialLinks.map((link) =>
-          link.href.startsWith("/") ? (
-            <Link
-              key={link.label}
-              href={link.href}
-              aria-label={link.label}
-              onClick={onNavigate}
-              className="rounded-lg border border-gray-200 p-2 text-gray-600 hover:text-amber-700 dark:border-gray-800 dark:text-gray-300 dark:hover:text-[#FFAF00]"
-            >
-              {link.icon}
-            </Link>
-          ) : (
-            <a
-              key={link.label}
-              href={link.href}
-              target={link.external ? "_blank" : undefined}
-              rel={link.external ? "noopener noreferrer" : undefined}
-              aria-label={link.label}
-              onClick={onNavigate}
-              className="rounded-lg border border-gray-200 p-2 text-gray-600 hover:text-amber-700 dark:border-gray-800 dark:text-gray-300 dark:hover:text-[#FFAF00]"
-            >
-              {link.icon}
-            </a>
-          ),
-        )}
-      </div>
-
-      <div className="mt-5">
-        <Copyright />
-      </div>
-    </section>
-  );
 }
 
-export default Footer;
+export function MobileFooterMenu({ onNavigate }: Required<NavigationProps>) {
+  return (
+    <div className="mt-8 space-y-4 border-t border-slate-200 pt-6 text-slate-600 dark:border-slate-800 dark:text-slate-300">
+      <LinkGroup title="Explore" links={explore.filter(item => item.href !== "/blog")} onNavigate={onNavigate} />
+      <Actions onNavigate={onNavigate} />
+      <EmailLink onNavigate={onNavigate} />
+      <Profiles onNavigate={onNavigate} />
+    </div>
+  );
+}
