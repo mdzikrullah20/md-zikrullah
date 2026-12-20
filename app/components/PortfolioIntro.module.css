@@ -1,0 +1,147 @@
+.intro {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #ffaf00;
+}
+
+.intro::backdrop {
+  background: transparent;
+}
+
+.intro[open] {
+  animation: reveal 620ms 1950ms cubic-bezier(.76, 0, .24, 1) both;
+}
+
+.stage {
+  position: relative;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  color: #f8fafc;
+  background: radial-gradient(ellipse at 50% 45%, #152138, #070d1b 65%, #030712);
+  animation: reveal 620ms 1890ms cubic-bezier(.76, 0, .24, 1) both;
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#cbd5e133 1px, transparent 1px) center / 24px 24px;
+  mask-image: radial-gradient(ellipse, transparent 15%, #0009 55%, transparent 90%);
+}
+
+.identity {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 1.6vmin, 16px);
+  animation: lift 440ms 1790ms cubic-bezier(.55, 0, 1, .45) both;
+}
+
+.mark {
+  width: clamp(134px, 24vmin, 218px);
+  margin-bottom: 4px;
+  animation: settle 1350ms cubic-bezier(.2, .75, .25, 1) both;
+}
+
+.pen {
+  stroke: white;
+  stroke-width: 36;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+  stroke-dasharray: 1 1;
+  animation: draw 820ms cubic-bezier(.42, 0, .28, 1) both;
+}
+
+.mark mask + mask .pen {
+  animation-delay: 410ms;
+  animation-duration: 740ms;
+}
+
+.spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkle 680ms 920ms both;
+}
+
+.name {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(2.25rem, 12vw, 5.25rem);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -.025em;
+  font-kerning: normal;
+  animation: rise 600ms 680ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.name span, .skip span {
+  color: #ffaf00;
+}
+
+.role {
+  font-size: clamp(.6875rem, 2.8vw, .875rem);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: .16em;
+  padding-inline-start: .16em;
+  text-transform: uppercase;
+  color: #cbd5e1;
+  animation: rise 500ms 940ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.skip {
+  position: absolute;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  right: clamp(24px, 4vw, 64px);
+  color: #cbd5e1;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.stage:focus-visible .skip {
+  outline: 2px solid #ffaf00;
+  outline-offset: 6px;
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  8% { opacity: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes settle {
+  from { transform: translateY(28px) scale(1.12); }
+  to { transform: translateY(0) scale(1); }
+}
+
+@keyframes sparkle {
+  from { opacity: 0; transform: scale(0) rotate(-75deg); }
+  55% { opacity: 1; transform: scale(1.22) rotate(4deg); }
+  to { opacity: 1; transform: scale(.86) rotate(0); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); clip-path: inset(0 0 100%); }
+  to { opacity: 1; transform: translateY(0); clip-path: inset(-10%); }
+}
+
+@keyframes lift {
+  to { opacity: 0; transform: translateY(-36px) scale(.97); }
+}
+
+@keyframes reveal {
+  from { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 110%); }
+  to { clip-path: polygon(0 0, 100% 0, 100% -10%, 0 0); }
+}

@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import AOS from "aos";
+// @ts-ignore AOS's bundled stylesheet has no TypeScript declaration.
 import "aos/dist/aos.css";
 import Image from "next/image";
 import { X, ExternalLink, Github, Calendar } from "lucide-react";

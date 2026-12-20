@@ -11,6 +11,7 @@ import "./globals.css";
 
 import { ThemeProvider } from "./components/ThemeContextType";
 import Navbar from "./components/Navbar";
+import PortfolioIntro from "./components/PortfolioIntro";
 import Footer from "./components/Footer";
 import SplashCursor from "./components/SplashCursor";
 import PortfolioVoiceAssistant from "./components/PortfolioVoiceAssistant";
@@ -104,6 +105,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${mulish.variable} ${cormorant.variable} ${inter.variable} bg-white dark:bg-[#020617] text-gray-900 dark:text-white antialiased relative transition-colors duration-300`}
       >
         <ThemeProvider>
+          <PortfolioIntro />
           {/* Background Splash Cursor Effect */}
           <SplashCursor />
 
