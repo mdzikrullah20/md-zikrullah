@@ -122,8 +122,13 @@ export function parseBookContent(value: unknown): AutobiographyBookContent {
     throw new Error('Chapters are missing or invalid.');
   }
 
-  const parts = value.parts;
-  const chapters = value.chapters;
+  const book = migrateBook({
+    metadata: value.metadata,
+    parts: value.parts,
+    timeline: value.timeline,
+    chapters: value.chapters,
+  });
+  const { parts, chapters } = book;
   const partIds = new Set(parts.map((part) => part.id));
 
   if (partIds.size !== parts.length) {
@@ -136,65 +141,73 @@ export function parseBookContent(value: unknown): AutobiographyBookContent {
     throw new Error('Each chapter must have a unique ID.');
   }
 
-  return {
-    metadata: value.metadata,
-    parts,
-    timeline: value.timeline as TimelineMilestone[],
-    chapters,
-  };
+  return book;
 }
 
-function removeMadarsaJourney(
-  content: AutobiographyBookContent,
-): AutobiographyBookContent {
-  const oldPartSubtitle =
-    'Madarsa study in Bihar, a year in Punjab, returning to school in Class 6, and Class 10.';
-  const oldSchoolPrompt =
-    'Part II begins as my learning path takes a two-year turn in a madarsa in Bihar.';
-  const oldClosingSummary =
-    'From Harsingpur in Darbhanga, Bihar, through madarsa and school years, Punjab, Class 10, MANUU in Hyderabad, Diploma ECE, networking, IT support, B.Tech CSE, and software development—every chapter has brought me here.';
+// Older books and imported backups include two parts before the Hyderabad move.
+function migrateBook(book: AutobiographyBookContent): AutobiographyBookContent {
+  const cover = book.metadata.coverImageUrl;
+  if ((cover === BOOK_META.coverImageUrl && book.metadata.coverImageAlt === 'Cinematic horizon artwork on book cover') ||
+      cover === '/story/photo-1500530855697-b586d89ba3ee.jpg' ||
+      cover.startsWith('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?') ||
+      cover.startsWith('https://images.unsplash.com/photo-1648070480672-bd9285687dc0?')) {
+    book = {
+      ...book,
+      metadata: {
+        ...book.metadata,
+        coverImageUrl: BOOK_META.coverImageUrl,
+        coverImageAlt: BOOK_META.coverImageAlt,
+      },
+    };
+  }
+  const hyderabad = INITIAL_CHAPTERS.find(ch => ch.id === 'ch-10');
+  if (hyderabad) {
+    book = {
+      ...book,
+      chapters: book.chapters.map(ch => {
+        if (ch.id !== hyderabad.id || !ch.imageUrl.includes('photo-1570168007204-dfb528c6958f')) return ch;
+        const { imageUrl, imageCaption, imageAlt } = hyderabad;
+        return { ...ch, imageUrl, imageCaption, imageAlt };
+      }),
+    };
+  }
+  const retired = new Set(['part-1', 'part-2']);
+  if (!book.parts.some(p => retired.has(p.id)) &&
+      !book.chapters.some(ch => retired.has(ch.partId))) return book;
+
+  const parts = book.parts.filter(p => !retired.has(p.id)).map(part => {
+    const current = BOOK_PARTS.find(p => p.id === part.id);
+    return current ? { ...part, roman: current.roman } : part;
+  });
+  const metadata = { ...book.metadata };
+  if (metadata.subtitle.startsWith('A Journey Through')) metadata.subtitle = BOOK_META.subtitle;
+  if (metadata.colophon.startsWith('This digital memoir')) metadata.colophon = BOOK_META.colophon;
+  if (metadata.closingNote.startsWith('Every chapter in this book')) metadata.closingNote = BOOK_META.closingNote;
 
   return {
-    ...content,
-    parts: content.parts.map((part) =>
-      part.id === 'part-2' && part.subtitle === oldPartSubtitle
-        ? {
-            ...part,
-            subtitle:
-              'A year in Punjab, returning to school in Class 6, and completing Class 10.',
-          }
-        : part,
+    metadata,
+    parts,
+    timeline: book.timeline.filter(item =>
+      !/^(Born in Harsingpur|Early School Education|One Year of Education|Returned to School|Completed Class 10|Two Years of Madarsa)/.test(item.title)
     ),
-    timeline: content.timeline.filter(
-      (milestone) =>
-        milestone.dateLabel !== 'Madarsa (2 Years)' &&
-        milestone.title !== 'Two Years of Madarsa Education in Bihar',
-    ),
-    chapters: content.chapters
-      .filter(
-        (chapter) =>
-          chapter.id !== 'ch-5' && chapter.title !== 'My Madarsa Journey',
-      )
-      .map((chapter) => ({
-        ...chapter,
-        number: chapter.number > 5 ? chapter.number - 1 : chapter.number,
-        nextChapterPrompt:
-          chapter.id === 'ch-4' &&
-          chapter.nextChapterPrompt === oldSchoolPrompt
-            ? 'Part II begins as my education continues in Punjab.'
-            : chapter.nextChapterPrompt,
-        hook:
-          chapter.id === 'ch-25' &&
-          chapter.hook ===
-            'Chapter 25 is not an ending—it is an open margin waiting for the next years of life.'
-            ? 'Chapter 24 is not an ending—it is an open margin waiting for the next years of life.'
-            : chapter.hook,
-        paragraphs: chapter.paragraphs.map((paragraph) =>
-          paragraph === oldClosingSummary
-            ? 'From Harsingpur in Darbhanga, Bihar, through school years, Punjab, Class 10, MANUU in Hyderabad, Diploma ECE, networking, IT support, B.Tech CSE, and software development—every chapter has brought me here.'
-            : paragraph,
-        ),
-      })),
+    chapters: book.chapters
+      .filter(ch => !retired.has(ch.partId) && !/^ch-[1-9]$/.test(ch.id))
+      .map((chapter, index) => {
+        const part = parts.find(p => p.id === chapter.partId);
+        const updated = { ...chapter, number: index + 1 };
+        if (part) updated.partLabel = part.roman + ' — ' + part.title;
+        const current = INITIAL_CHAPTERS.find(ch => ch.id === chapter.id);
+        if (current && /^Part (IV|V) /.test(chapter.nextChapterPrompt)) {
+          updated.nextChapterPrompt = current.nextChapterPrompt;
+        }
+        if (current && chapter.id === 'ch-25') {
+          if (/^Chapter 2[45] is/.test(chapter.hook)) updated.hook = current.hook;
+          updated.paragraphs = chapter.paragraphs.map(text =>
+            text.startsWith('From Harsingpur in Darbhanga') ? current.paragraphs[0] : text
+          );
+        }
+        return updated;
+      }),
   };
 }
 
@@ -208,9 +221,7 @@ export function loadBookContent(): AutobiographyBookContent {
 
   const previousBook = localStorage.getItem(PREVIOUS_BOOK_STORAGE_KEY);
   if (previousBook) {
-    const migrated = removeMadarsaJourney(
-      parseBookContent(JSON.parse(previousBook)),
-    );
+    const migrated = parseBookContent(JSON.parse(previousBook));
     saveBookContent(migrated);
     return migrated;
   }
@@ -221,9 +232,7 @@ export function loadBookContent(): AutobiographyBookContent {
     if (!Array.isArray(parsed) || !parsed.every(isChapter)) {
       throw new Error('Saved chapter data is invalid.');
     }
-    const migrated = removeMadarsaJourney(
-      parseBookContent({ ...defaults, chapters: parsed }),
-    );
+    const migrated = parseBookContent({ ...defaults, chapters: parsed });
     saveBookContent(migrated);
     return migrated;
   }

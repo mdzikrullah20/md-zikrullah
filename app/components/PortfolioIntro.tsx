@@ -70,8 +70,7 @@ export default function PortfolioIntro() {
             <path className={styles.spark} fill="#ffe6a7" d="M213 61 Q214 73 225 74 Q214 75 213 87 Q212 75 201 74 Q212 73 213 61Z" />
           </svg>
           <span className={styles.name}>Md Zikrullah<span>.</span></span>
-          <span className={styles.role}>Full-Stack Developer</span>
-        </span>
+        <span className={styles.role}>Software Engineer</span>        </span>
         <span className={styles.skip}>Skip intro <span aria-hidden="true">→</span></span>
       </button>
     </dialog>

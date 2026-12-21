@@ -145,7 +145,7 @@ export function getContextualSuggestions(topic: string | null) {
   if (topic === 'projects') return projects.map(p => 'Tell me about ' + p.title);
   if (topic === 'experience') return ['Current role', 'Prastanda Consulting', 'First job', 'View resume'];
   if (topic === 'skills') return ['Frontend skills', 'Backend skills', 'Databases and tools', 'Show projects'];
-  if (topic === 'story') return ['Childhood', 'Diploma', 'First job', 'Career goals'];
+  if (topic === 'story') return ['Diploma', 'First job', 'Career goals'];
   return ['Who is Md Zikrullah?', 'His work experience', 'Show his projects', 'How can I contact him?'];
 }
 
@@ -265,15 +265,11 @@ export function generateAssistantReply(
   }
   if (/born|birthplace|hometown|originally|where.*from|kaha[n]? se|gaon|village|bihar|darbhanga|janam|जन्म|कहाँ से/.test(q)) {
     return story(hi ? ['Zikrullah **Harsingpur, Darbhanga, Bihar** se hain.', 'Ab woh Hyderabad mein rehte hain.']
-      : ['He grew up in **Harsingpur, Darbhanga, Bihar**.', 'He is now based in Hyderabad.']);
+      : ['He is from **Harsingpur, Darbhanga, Bihar**.', 'He is now based in Hyderabad.']);
   }
   if (/location|based|where.*liv[e]|city|kaha[n]? (reht|rah)|hyderabad|कहाँ रहते/.test(q)) return story(['**' + profile.location + '**']);
-  if (/childhood|school|class (6|10)|punjab|bachpan|बचपन|स्कूल/.test(q)) {
-    return story(hi ? ['Unka bachpan Bihar mein beeta.', 'Ek saal Punjab mein padhne ke baad unhone Class 6 se padhai dobara shuru ki.', 'Class 10 mein unki First Division aayi.']
-      : ['He grew up in Bihar and spent a year studying in Punjab.', 'He resumed school in Class 6 and passed Class 10 with First Division.']);
-  }
   if (/first job|it support|pehli (job|naukri)|पहली नौकरी/.test(q)) return story([hi ? 'Unki pehli job **IT Support Engineer** ki thi.' : 'His first job was as an **IT Support Engineer**.', hi ? 'Unhone chhe mahine IT support mein kaam kiya.' : 'He spent six months in IT support.']);
-  if (/\bfamily\b|parivar|परिवार/.test(q)) return story(['His family roots are in Harsingpur, Darbhanga, Bihar.', 'He credits his family and teachers for supporting him through his early years.']);
+  if (/\bfamily\b|parivar|परिवार/.test(q)) return story(['He credits his family and teachers for supporting his education.']);
   if (/\bstory\b|journey|life|struggle|autobiography|safar|kahani|कहानी|सफर/.test(q) || (more && previous === 'story')) {
     return story(hi ? ['Zikrullah Bihar ke Darbhanga se Hyderabad aaye.', 'MANUU mein electronics padhte waqt unka interest networking mein badha.', 'IT support ke baad unhone Computer Science aur software development ki taraf rukh kiya.']
       : ['Zikrullah moved from Darbhanga, Bihar, to Hyderabad.', 'At MANUU, an electronics diploma sparked his interest in computer networking.', 'After six months in IT support, he moved into computer science and software development.']);

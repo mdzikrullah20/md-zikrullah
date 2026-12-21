@@ -1,82 +1,32 @@
-// app/components/autobiography/ChapterPage.tsx
-'use client';
+import type { AutobiographyChapter } from '@/app/data/autobiographyChapters';
 
-import { AutobiographyChapter } from '@/app/data/autobiographyChapters';
+export default function ChapterPage({ chapter }: { chapter: AutobiographyChapter }) {
+  // Older studio backups may still contain drafting instructions.
+  const paragraphs = chapter.paragraphs.filter(text => text.trim() && !text.trim().startsWith('[PLACEHOLDER:'));
 
-interface ChapterPageProps {
-  chapter: AutobiographyChapter;
-}
-
-export default function ChapterPage({ chapter }: ChapterPageProps) {
   return (
-    <article className="space-y-4">
-      {/* Part, Chapter & Timeframe Header */}
-      {/* <div className="flex items-start justify-between gap-2 border-b border-[#8c7a65]/25 pb-2.5">
-        <div>
-          <p className="font-sans text-[10px] uppercase tracking-[0.22em] text-[#8a6834]">
-            {chapter.partLabel} • Chapter {String(chapter.number).padStart(2, '0')}
-          </p>
-          <p className="mt-0.5 font-sans text-[11px] text-[#6e5f51]">
-            {chapter.timeframe}
-          </p>
-        </div>
-
-      </div> */}
-
-      {/* Chapter Title */}
-      <h3
-        style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}
-        className="text-2xl sm:text-3xl font-normal leading-tight text-[#1c1917]"
-      >
-        {chapter.title}
+    <article aria-label={chapter.title} className="flex min-h-full flex-col gap-4 font-serif text-[16px] leading-[1.6] text-[#30261e] lg:text-[18px]">
+      <h3 className="font-sans text-[10px] uppercase tracking-[0.24em] text-[#865e32]">
+        {chapter.timeframe}
       </h3>
-
-      {/* Opening Hook */}
-      <p
-        style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}
-        className="text-[12px] italic leading-relaxed text-[#3b2f25]"
-      >
-        {chapter.hook}
-      </p>
-
-      {/* Main Storytelling Paragraphs */}
-      <div className="space-y-3 font-sans text-[12px] leading-[1.75] text-[#26211d]">
-        {chapter.paragraphs.map((p, idx) => (
-          <p key={idx}>{p}</p>
+      <div className="space-y-3">
+        {paragraphs.map((text, index) => (
+          <p key={index} className="first:first-letter:float-left first:first-letter:mr-2 first:first-letter:mt-1 first:first-letter:text-[3.6em] first:first-letter:leading-[0.8] first:first-letter:text-[#855b2f]">
+            {text}
+          </p>
         ))}
       </div>
-
-      {/* Important Quote */}
-      <blockquote
-        style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}
-        className="border-l-2 border-[#8a6834] pl-3.5 text-[12px] italic leading-relaxed text-[#49382e]"
-      >
-        “{chapter.quote}”
-      </blockquote>
-
-      {/* Personal Reflection & What I Learned */}
-      <div className="space-y-2 border-t border-[#8c7a65]/25 pt-3 font-sans text-[12px] leading-relaxed text-[#3b2f25]">
-        <p>
-          <span className="font-semibold uppercase tracking-wider text-[12px] text-[#8a6834] mr-1.5">
-            Reflection:
-          </span>
-          {chapter.reflection}
+      {chapter.quote && (
+        <blockquote className="mx-auto max-w-[92%] border-y border-[#aa8456]/45 py-3 text-center text-xl italic leading-snug text-[#76512c] lg:text-2xl">
+          “{chapter.quote}”
+        </blockquote>
+      )}
+      <p>{chapter.reflection} {chapter.whatILearned}</p>
+      {chapter.nextChapterPrompt && (
+        <p className="mt-auto pt-1 text-[15px] italic leading-snug text-[#69533d]">
+          {chapter.nextChapterPrompt}
         </p>
-        <p>
-          <span className="font-semibold uppercase tracking-wider text-[12px] text-[#8a6834] mr-1.5">
-            What I Learned:
-          </span>
-          {chapter.whatILearned}
-        </p>
-      </div>
-
-      {/* Chapter Ending Hook */}
-      <p
-        style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}
-        className="pt-2 text-[12px] italic text-[#57493c]"
-      >
-        {chapter.nextChapterPrompt}
-      </p>
+      )}
     </article>
   );
 }

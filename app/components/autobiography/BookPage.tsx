@@ -44,14 +44,14 @@ const BookPage = forwardRef<HTMLDivElement, BookPageProps>(
         />
 
         {/* Page Content */}
-        <div className="relative z-10 flex h-full flex-col justify-between px-6 py-6 sm:px-9 sm:py-8">
+        <div className="relative z-10 flex h-full flex-col justify-between px-5 py-5 sm:px-8 sm:py-6">
           {/* Top Editorial Running Head */}
           <div className="flex items-center justify-between border-b border-[#8c7a65]/25 pb-2 font-sans text-[10px] uppercase tracking-[0.22em] text-[#6e5f51]">
             <span className="truncate">{runningHeader}</span>
           </div>
 
           {/* Main Body */}
-          <div className="min-h-0 flex-1 overflow-hidden py-4">
+          <div className="min-h-0 flex-1 overflow-y-auto py-4 [scrollbar-width:thin]">
             {children}
           </div>
 

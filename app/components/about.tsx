@@ -98,7 +98,7 @@ export default function AboutPage() {
         {/* Main Section - Text Left, Image Right */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center mb-24">
           {/* Left Side - Text Content */}
-          <div className="space-y-6 order-2 lg:order-1">
+          <div className="space-y-6">
             <motion.div
               initial={{ opacity: 0, x: -50 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -269,7 +269,7 @@ export default function AboutPage() {
             whileInView={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8 }}
             viewport={{ once: true }}
-            className="order-1 lg:order-2 flex justify-center lg:justify-end"
+            className="flex justify-center lg:justify-end"
           >
             <div className="relative">
               <motion.div

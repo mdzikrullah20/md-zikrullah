@@ -1,49 +1,50 @@
-// app/components/autobiography/PhotoPage.tsx
 'use client';
 
-import React from 'react';
+import Image from 'next/image';
+import { useState } from 'react';
+import type { AutobiographyChapter } from '@/app/data/autobiographyChapters';
 
-interface PhotoPageProps {
-  images: { src: string; alt: string }[];
-  caption: string;
-  timeframe: string;
-  context: string;
-}
+export default function PhotoPage({ chapter }: { chapter: AutobiographyChapter }) {
+  const [failed, setFailed] = useState(false);
+  const hasImage = chapter.imageUrl.trim() && !failed;
 
-export default function PhotoPage({
-  images,
-  caption,
-  timeframe,
-  context,
-}: PhotoPageProps) {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 px-2">
-      <p className="text-center font-sans text-[10px] uppercase tracking-[0.2em] text-[#8a6834]">
-        {timeframe}
+    <section className="flex h-full flex-col justify-center gap-4 font-serif">
+      <header>
+        <p className="flex items-center gap-3 font-sans text-[10px] uppercase tracking-[0.24em] text-[#865e32]">
+          Chapter {String(chapter.number).padStart(2, '0')}
+          <span className="h-px flex-1 bg-[#aa8456]/50" />
+        </p>
+        <h2 className="mt-3 text-balance text-[1.85rem] leading-[1.08] tracking-tight sm:text-[2.15rem]">
+          {chapter.title}
+        </h2>
+      </header>
+      {hasImage && (
+        <figure className="flex min-h-36 flex-1 flex-col gap-2">
+          <div className={chapter.imageUrl === '/story/charminar.jpg'
+            ? 'relative mx-auto w-[72%] max-w-[260px] flex-1 overflow-hidden'
+            : 'relative flex-1 overflow-hidden bg-[#ede4d3]'}>
+            <Image
+              fill
+              unoptimized
+              src={chapter.imageUrl}
+              alt={chapter.imageAlt || chapter.title}
+              draggable={false}
+              style={chapter.imageUrl === '/story/charminar.jpg' ? { objectPosition: 'top' } : undefined}
+              onError={() => setFailed(true)}
+              className="pointer-events-none object-cover saturate-[.85]"
+            />
+          </div>
+          {chapter.imageCaption && (
+            <figcaption className="text-[13px] italic leading-snug text-[#66513d]">
+              {chapter.imageCaption}
+            </figcaption>
+          )}
+        </figure>
+      )}
+      <p className="border-t border-[#aa8456]/40 pt-3 text-lg leading-snug text-[#483526] sm:text-xl">
+        {chapter.hook}
       </p>
-      <p className="max-w-[90%] text-center font-sans text-[12px] leading-relaxed text-[#3b2f25]">
-        {context}
-      </p>
-      <figure className="mx-auto w-full max-w-[85%] border border-[#8c7a65]/35 bg-[#f2ece0] p-2.5 shadow-sm">
-        <div className="grid grid-cols-2 gap-2">
-          {images.map((image, index) => (
-            <div
-              key={`${image.src}-${index}`}
-              className="overflow-hidden bg-[#e5dccb]"
-            >
-              <img
-                src={image.src}
-                alt={image.alt}
-                loading="lazy"
-                className="aspect-square w-full object-cover sepia-[8%] contrast-[1.02]"
-              />
-            </div>
-          ))}
-        </div>
-        <figcaption className="mt-2.5 font-sans text-[12px] italic leading-relaxed text-[#4f4237]">
-          {caption}
-        </figcaption>
-      </figure>
-    </div>
+    </section>
   );
 }

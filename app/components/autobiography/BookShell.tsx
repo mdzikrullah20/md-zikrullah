@@ -17,15 +17,14 @@ import TimelinePage from './TimelinePage';
 import ChapterDivider from './ChapterDivider';
 import ChapterPage from './ChapterPage';
 import PhotoPage from './PhotoPage';
-import QuotePage from './QuotePage';
 import ClosingPage from './ClosingPage';
 import ReadingProgress from './ReadingProgress';
 
 interface FlipBookHandle {
   pageFlip: () => {
     flip: (pageNum: number) => void;
-    getCurrentPageIndex: () => number;
-    getPageCount: () => number;
+    flipNext: () => void;
+    flipPrev: () => void;
   };
 }
 
@@ -71,25 +70,13 @@ export default function BookShell() {
   useEffect(() => {
     const updateSize = () => {
       const w = window.innerWidth;
-      if (w < 768) {
-        setBookDimensions({
-          width: Math.min(w - 28, 420),
-          height: Math.min(Math.round(window.innerHeight * 0.78), 620),
-          usePortrait: true,
-        });
-      } else if (w < 1100) {
-        setBookDimensions({
-          width: 390,
-          height: 540,
-          usePortrait: false,
-        });
-      } else {
-        setBookDimensions({
-          width: 520,
-          height: 670,
-          usePortrait: false,
-        });
-      }
+      const usePortrait = w < 860;
+      const width = usePortrait ? Math.min(w - 28, 450) : Math.min(Math.floor((w - 84) / 2), 520);
+      setBookDimensions({
+        width,
+        height: Math.max(610, Math.min(730, Math.round(width * 1.4))),
+        usePortrait,
+      });
     };
 
     updateSize();
@@ -154,17 +141,9 @@ export default function BookShell() {
       if (e.key === 'Escape') {
         handleCloseBook();
       } else if (e.key === 'ArrowRight') {
-        const api = flipBookRef.current?.pageFlip();
-        if (api) {
-          const next = Math.min(api.getPageCount() - 1, api.getCurrentPageIndex() + 1);
-          api.flip(next);
-        }
+        flipBookRef.current?.pageFlip()?.flipNext();
       } else if (e.key === 'ArrowLeft') {
-        const api = flipBookRef.current?.pageFlip();
-        if (api) {
-          const prev = Math.max(0, api.getCurrentPageIndex() - 1);
-          api.flip(prev);
-        }
+        flipBookRef.current?.pageFlip()?.flipPrev();
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -182,7 +161,6 @@ export default function BookShell() {
       | { kind: 'divider'; partId: string }
       | { kind: 'chapter'; chapter: AutobiographyChapter }
       | { kind: 'photo'; chapter: AutobiographyChapter }
-      | { kind: 'quote'; chapter: AutobiographyChapter }
       | { kind: 'closing' };
 
     const list: PageItem[] = [
@@ -191,7 +169,7 @@ export default function BookShell() {
       { kind: 'dedication' },
     ];
 
-    const contentsPageSize = 10;
+    const contentsPageSize = 6;
     if (chapters.length === 0) {
       list.push({ kind: 'toc', chapterIds: [], pageIndex: 0 });
     } else {
@@ -206,7 +184,7 @@ export default function BookShell() {
       }
     }
 
-    const timelinePageSize = 4;
+    const timelinePageSize = 3;
     if (timeline.length === 0) {
       list.push({ kind: 'timeline', start: 0, end: 0, pageIndex: 0 });
     } else {
@@ -226,14 +204,19 @@ export default function BookShell() {
     for (const ch of chapters) {
       if (!emittedPartIds.has(ch.partId)) {
         emittedPartIds.add(ch.partId);
+        // With a single cover, odd indices are left pages. Keep each photo opposite its story.
+        if (list.length % 2 === 1) {
+          list.push({
+            kind: 'toc',
+            chapterIds: chapters.filter(item => item.partId === ch.partId).map(item => item.id),
+            pageIndex: 0,
+          });
+        }
         list.push({ kind: 'divider', partId: ch.partId });
       }
       pageMap[ch.id] = list.length;
-      list.push({ kind: 'chapter', chapter: ch });
       list.push({ kind: 'photo', chapter: ch });
-      if (ch.number % 5 === 0) {
-        list.push({ kind: 'quote', chapter: ch });
-      }
+      list.push({ kind: 'chapter', chapter: ch });
     }
 
     list.push({ kind: 'closing' });
@@ -280,7 +263,7 @@ export default function BookShell() {
       }}
       className="min-h-screen w-full flex flex-col justify-between px-3 py-6 sm:px-6 lg:px-10 text-[#1c1917]"
     >
-      <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 pb-4 font-sans text-xs text-[#4f4237]">
+      <div className="mx-auto flex w-full max-w-5xl items-center flex-wrap justify-between gap-3 pb-4 font-sans text-xs text-[#4f4237]">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -340,7 +323,7 @@ export default function BookShell() {
 
       {/* Realistic 3D PageFlip Book Stage (Drag or Swipe to Turn Pages) */}
       <div className="my-auto flex w-full items-center justify-center overflow-x-clip py-2">
-        <div className="shadow-[0_26px_65px_-15px_rgba(28,25,23,0.45)]">
+        <div style={{ width: bookDimensions.width * (bookDimensions.usePortrait ? 1 : 2), height: bookDimensions.height }} className="shadow-[0_26px_65px_-15px_rgba(28,25,23,0.45)]">
           <HTMLFlipBook
             key={`${bookDimensions.width}x${bookDimensions.height}-${bookDimensions.usePortrait}`}
             ref={flipBookRef}
@@ -364,7 +347,7 @@ export default function BookShell() {
             swipeDistance={30}
             showPageCorners={true}
             disableFlipByClick={false}
-            className="autobiography-flipbook"
+            className="autobiography-flipbook h-full w-full"
             style={{}}
             startPage={Math.min(currentPageIndex, pages.length - 1)}
             onFlip={(e: { data: number }) => {
@@ -374,7 +357,7 @@ export default function BookShell() {
           >
             {pages.map((p, idx) => {
               const pageNum = idx + 1;
-              const isLeft = idx % 2 === 0;
+              const isLeft = idx % 2 === 1;
 
               if (p.kind === 'opening') {
                 return (
@@ -435,7 +418,7 @@ export default function BookShell() {
                         <p>
                           {metadata.colophon}
                         </p>
-                        <p>Use the book studio to update this memoir’s content.</p>
+
                       </div>
 
                       <div className="border-t border-[#8c7a65]/25 pt-3 text-[11px] text-[#6e5f51]">
@@ -498,7 +481,7 @@ export default function BookShell() {
                       onSelectChapter={jumpToPage}
                       title={
                         p.pageIndex > 0
-                          ? 'Chapters & Parts — Continued'
+                          ? 'Contents · Continued'
                           : undefined
                       }
                     />
@@ -557,27 +540,6 @@ export default function BookShell() {
               }
 
               if (p.kind === 'photo') {
-                const partChapters = chapters.filter(
-                  (chapter) => chapter.partId === p.chapter.partId,
-                );
-                const chapterIndex = partChapters.findIndex(
-                  (chapter) => chapter.id === p.chapter.id,
-                );
-                const relatedChapters = [
-                  ...partChapters.slice(chapterIndex),
-                  ...partChapters.slice(0, chapterIndex),
-                ];
-                const otherChapters = chapters.filter(
-                  (chapter) => chapter.partId !== p.chapter.partId,
-                );
-                const galleryImages = [...relatedChapters, ...otherChapters]
-                  .filter((chapter) => chapter.imageUrl.trim())
-                  .slice(0, 4)
-                  .map((chapter) => ({
-                    src: chapter.imageUrl,
-                    alt: chapter.imageAlt,
-                  }));
-
                 return (
                   <BookPage
                     key={`p-${idx}`}
@@ -586,33 +548,11 @@ export default function BookShell() {
                     runningHeader={`Chapter ${String(p.chapter.number).padStart(2, '0')} — ${p.chapter.title}`}
                     isLeft={isLeft}
                   >
-                    <PhotoPage
-                      images={galleryImages}
-                      caption={p.chapter.imageCaption}
-                      timeframe={p.chapter.timeframe}
-                      context={p.chapter.hook}
-                    />
+                    <PhotoPage chapter={p.chapter} />
                   </BookPage>
                 );
               }
 
-              if (p.kind === 'quote') {
-                return (
-                  <BookPage
-                    key={`p-${idx}`}
-                    pageNumber={pageNum}
-                    totalPages={pages.length}
-                    runningHeader={p.chapter.partLabel}
-                    isLeft={isLeft}
-                  >
-                    <QuotePage
-                      quote={p.chapter.quote}
-                      attribution={metadata.author}
-                      partLabel={p.chapter.partLabel}
-                    />
-                  </BookPage>
-                );
-              }
 
               return (
                 <BookPage
@@ -629,7 +569,11 @@ export default function BookShell() {
         </div>
       </div>
 
-      {/* Subtle Reading Progress Indicator at Bottom */}
+      <nav aria-label="Book navigation" className="mx-auto mt-3 flex w-full max-w-lg items-center justify-between font-serif text-[#543f29]">
+        <button type="button" className="cursor-pointer p-2 hover:underline" onClick={() => flipBookRef.current?.pageFlip()?.flipPrev()}>← Previous</button>
+        <button type="button" className="cursor-pointer p-2 text-sm uppercase tracking-widest hover:underline" onClick={() => jumpToPage(3)}>Contents</button>
+        <button type="button" className="cursor-pointer p-2 hover:underline" onClick={() => flipBookRef.current?.pageFlip()?.flipNext()}>Next →</button>
+      </nav>
       <div className="pt-4">
         <ReadingProgress
           currentPage={currentPageIndex}

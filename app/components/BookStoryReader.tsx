@@ -39,24 +39,8 @@ const ADMIN_SESSION_KEY = 'zikrullah_book_admin_v1';
 
 const INITIAL_CHAPTERS: StoryChapter[] = [
   {
-    id: 'ch-1',
-    chapterNumber: 'Chapter 01',
-    title: 'Early Roots & First Curiosity',
-    description:
-      'How my story started with simple everyday values, quiet observation, and curiosity about how things work.',
-    storyPoints: [
-      'Grew up learning patience, discipline, and respecting every small step forward.',
-      'Loved observing how objects and systems work instead of taking things for granted.',
-      'Turned early curiosity into a habit of learning on my own.',
-    ],
-    image:
-      'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=85',
-    quote: 'Every book begins with a single page—and every journey with quiet curiosity.',
-    authorName: AUTHOR_NAME,
-  },
-  {
     id: 'ch-2',
-    chapterNumber: 'Chapter 02',
+    chapterNumber: 'Chapter 01',
     title: 'Stepping Into Code & Computer Science',
     description:
       'Writing my first lines of HTML, CSS, and JavaScript and building a foundation in Computer Science.',
@@ -72,7 +56,7 @@ const INITIAL_CHAPTERS: StoryChapter[] = [
   },
   {
     id: 'ch-3',
-    chapterNumber: 'Chapter 03',
+    chapterNumber: 'Chapter 02',
     title: 'Full-Stack Engineering in Hyderabad',
     description:
       'Building production web applications, modern UIs, and scalable backends across real teams and products.',
@@ -88,7 +72,7 @@ const INITIAL_CHAPTERS: StoryChapter[] = [
   },
   {
     id: 'ch-4',
-    chapterNumber: 'Chapter 04',
+    chapterNumber: 'Chapter 03',
     title: 'Discipline, Craft & What Comes Next',
     description:
       'Staying consistent every day, sharpening design and engineering craft, and writing the next chapters.',
@@ -162,7 +146,13 @@ export default function BookStoryReader() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setChapters(parsed);
+          const remaining = parsed.filter((chapter) => chapter.id !== 'ch-1');
+          if (remaining.length) {
+            setChapters(remaining.length === parsed.length ? parsed : remaining.map((chapter, i) => ({
+              ...chapter,
+              chapterNumber: 'Chapter ' + String(i + 1).padStart(2, '0'),
+            })));
+          }
         }
       }
       if (sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true') {

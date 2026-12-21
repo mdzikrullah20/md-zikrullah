@@ -77,11 +77,13 @@ export default function BookCover({ onOpen, isOpening, metadata }: BookCoverProp
 
           {/* Center Artwork Frame & Title */}
           <div className="relative z-10 pl-4 my-auto space-y-6">
-            <div className="overflow-hidden border border-[#c8a25a]/40 bg-black/40">
+            <div className="overflow-hidden border border-[#c8a25a]/40 bg-[radial-gradient(ellipse_at_center,#72583c,#241d17)]">
               <img
                 src={metadata.coverImageUrl}
                 alt={metadata.coverImageAlt}
-                className="aspect-[16/9] w-full object-cover opacity-80 transition-transform duration-700 group-hover:scale-105"
+                className={metadata.coverImageUrl === '/Images/hero-color.webp'
+                  ? 'aspect-[4/3] w-full object-contain object-bottom pt-2'
+                  : 'aspect-[16/9] w-full object-cover transition-transform duration-700 group-hover:scale-105'}
               />
             </div>
 
